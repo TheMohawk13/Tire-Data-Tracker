@@ -2,7 +2,7 @@
 
 https://github.com/TheMohawk13/Tire-Data-Tracker
 
-Currently on V1.1 Beta
+Currently on V1.2 Beta
 
 Everything the Tire Set Tracker does (dry and wet allocation, sessions, laps, saved events), plus a **Runs** tab for recording each run's pressures and temperatures, a garage prep section for durometer readings on each tire set, and buttons to send a run or a whole session to the engineer.
 
@@ -19,9 +19,13 @@ The icon has a blue accent so you can tell it apart from Tire Set Tracker.
 
 ## How to use it
 
-**Tire sets tab** works like Tire Set Tracker: create an event, pick IMSA Standard (5 dry, 3 wet), IMSA Endurance (7 dry, 5 wet), SRO (6 dry, unlimited wet) or Test (no limit), and add your sets. Laps and the allocation counters come from the runs you record on the Runs tab.
+**Tire sets tab** works like Tire Set Tracker: create an event, pick a series from the **Series** list, and add your sets. The list starts with Michelin Pilot Standard (5 dry, 3 wet), Michelin Pilot Endurance (7 dry, 5 wet), GT World Challenge America (6 dry, unlimited wet) and Test (no limit), and each entry shows its limits. Laps and the allocation counters come from the runs you record on the Runs tab.
 
-**SRO events** allow 6 dry sets and unlimited wet sets. If you are in the bronze test at that event, tick **Bronze test at this event** to allow a 7th dry set. Wet sets have no limit, so the wet counter just counts the sets you have used. The tick is saved with the event.
+**Your own series.** Choose **+ New series…** at the bottom of the Series list, type a name (for example WeatherTech Championship, Porsche Carrera Cup or Lamborghini Super Trofeo), the **Max dry sets** and the **Max wet sets**, and tap **Save series**. Leave a max blank for no limit. You can also list the series' sessions, separated by commas; leave that blank to use Practice 1, Practice 2, Qualifying and Race. Your series then sits in the list with the built-in ones and shows its counters, "N left" and over-limit warnings the same way. To change one, select it and tap **Edit series**. To remove one, open Edit series and tap **Delete series** twice; events that used it keep their limits. Saved series stay on this device and can be used for any event. The four built-in series can't be edited.
+
+**Several cars at one event.** If you look after more than one car, tap **+ Add car** at the top. Each car gets its own tire sets, its own dry and wet counters and its own runs (run numbers count up per session for each car), while the event name, date, series and session list are shared. Tap a car's name to switch to it; a car with runs out on the track shows how many. Open **Rename or delete this car** to give it a name or number such as "#12", or to delete it (tap twice, and its sets and runs go with it). When an event has more than one car, the messages you send start with the event name and the car, for example "Daytona · #12".
+
+**GT World Challenge America events** allow 6 dry sets and unlimited wet sets. If you are in the bronze test, tick **Bronze test for this car** to allow a 7th dry set. Wet sets have no limit, so the wet counter just counts the sets you have used. The tick is saved with the car.
 
 **Runs tab** follows how a session actually goes:
 
@@ -58,13 +62,13 @@ LF 188/182/174 (in-out +14)
 
 **Durometer (garage prep)** is recorded once per tire set, not per run. On the Tire sets tab, scroll to **Durometer (garage prep)**, choose the set, and enter the inside, middle and outer readings for LF, RF, LR and RR as you prep the tires before first use. Saving again for the same set replaces the earlier readings. The readings show on that set's card.
 
-**Edit sessions.** Under **Start a run**, open **Edit sessions** to add sessions (for example "Practice 5" or "Race 2") or remove ones you don't need. A session that already has runs can't be removed. New events start with a default list that depends on the type (IMSA Standard, IMSA Endurance, SRO or Test), and you can change it.
+**Edit sessions.** Under **Start a run**, open **Edit sessions** to add sessions (for example "Practice 5" or "Race 2") or remove ones you don't need. A session that already has runs can't be removed. New events start with a default list that depends on the series (the built-in ones, or the sessions you saved with your own series), and you can change it.
 
 ## Fixing mistakes
 
 - **Discard a run that is still on track:** tap **Discard**, then tap it again to confirm.
 - **Remove a finished run:** tap **Remove** next to it, on the Runs tab or on the tire set's card.
-- **Delete a set or an event:** tap the delete button, then tap it again to confirm.
+- **Delete a set, a car, a series or an event:** tap the delete button, then tap it again to confirm.
 - **Skip the opening screen:** tap anywhere on it.
 
 ## Where your data lives

@@ -30,10 +30,6 @@ h1,h2,.num{font-family:"Barlow Condensed","Arial Narrow",Roboto,system-ui,sans-s
 h1{font-size:2rem;margin:0 0 2px}
 h2{font-size:1.25rem;margin:0 0 10px}
 .sub{color:var(--muted);margin:0 0 14px}
-.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
-.seg button{display:flex;flex-direction:column;align-items:flex-start;min-height:56px;padding:8px 10px;text-align:left;background:var(--surface)}
-.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
-.seg small{opacity:.75;font-size:.8rem}
 .chk{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--text);font-size:.95rem;cursor:pointer}
 .chk input{width:22px;height:22px;min-height:22px;padding:0;flex:none}
 .stats{display:grid;grid-template-columns:1.2fr 1.2fr .8fr;gap:8px;margin-bottom:16px}
@@ -117,6 +113,14 @@ button.send{border-color:var(--accent);font-weight:600}
 .evrow{display:flex;gap:8px;margin-bottom:8px}
 .evrow select,.evrow input{flex:1;min-width:0}
 .evrow button{flex:none}
+.cars{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.cars button{min-height:44px;font-weight:600;background:var(--surface)}
+.cars button[aria-pressed="true"]{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.cars button small{display:block;font-weight:400;font-size:.75rem;opacity:.85}
+.cars button.small{font-weight:400;color:var(--muted)}
+.serform{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 12px}
+.serform h2{margin-bottom:4px}
+.serform label{margin-top:8px}
 </style>
 </head>
 <body>
@@ -151,7 +155,7 @@ button.send{border-color:var(--accent);font-weight:600}
 <div class="sp-title num">Tire Data Tracking</div>
 <div class="sp-by">created by</div>
 <div class="sp-co num">Ryne Hoover Transportation⁣⁢⁤⁢⁤⁢⁤⁢⁢⁢⁤⁢⁢⁢⁤⁢⁢⁢⁤⁢⁤⁢⁤⁢⁢⁢⁢⁤⁢⁤⁤⁢⁤⁢⁢⁤⁤⁢⁤⁤⁤⁢⁢⁤⁤⁢⁤⁤⁢⁢⁤⁤⁢⁢⁤⁢⁤⁢⁤⁤⁢⁢⁤⁢⁤⁢⁢⁤⁤⁢⁤⁤⁢⁢⁢⁤⁤⁢⁤⁤⁢⁢⁢⁤⁤⁤⁢⁢⁤⁢⁢⁤⁤⁢⁢⁢⁤⁢⁤⁤⁢⁢⁢⁤⁢⁢⁢⁤⁤⁢⁢⁤⁤⁢⁤⁤⁢⁢⁢⁤⁢⁢⁢⁤⁤⁢⁤⁤⁤⁢⁤⁤⁢⁢⁢⁢⁤⁢⁤⁤⁢⁢⁢⁤⁤⁢⁤⁤⁢⁢⁢⁤⁤⁢⁤⁤⁢⁢⁤⁢⁢⁣</div>
-<div class="beta">V1.1 Beta. Please Do Not Share</div>
+<div class="beta">V1.2 Beta. Please Do Not Share</div>
 </div>
 <main>
 <h1>Tire data tracking</h1>
@@ -165,16 +169,40 @@ button.send{border-color:var(--accent);font-weight:600}
 <div class="evrow"><input type="date" id="evDate"><button class="small" id="evNoDate">No date</button></div>
 </div>
 
+<div class="evbar" id="carBar">
+<label>Cars</label>
+<div class="cars" id="carChips"></div>
+<details class="sesbox" id="carBox" style="margin-top:0"><summary>Rename or delete this car</summary>
+<div class="evrow" style="margin-top:6px"><input id="carName" maxlength="20" placeholder="Car name or number, e.g. #12" aria-label="Car name" autocomplete="off"><button class="small warn" id="carDel">Delete car</button></div>
+<p class="meta" style="margin:0">Deleting a car also deletes its tire sets and runs.</p>
+<p class="msg" id="carMsg"></p>
+</details>
+</div>
+
 <nav class="tabs" aria-label="Sections"><button data-tab="sets" aria-pressed="true">Tire sets</button><button data-tab="data" aria-pressed="false">Runs</button></nav>
 
 <div id="tabSets">
-<div class="seg" role="group" aria-label="Event type">
-<button data-ev="standard"><strong>IMSA Standard</strong><small>5 dry, 3 wet</small></button>
-<button data-ev="endurance"><strong>IMSA Endurance</strong><small>7 dry, 5 wet</small></button>
-<button data-ev="sro"><strong>SRO</strong><small>6 dry, unlimited wet</small></button>
-<button data-ev="test"><strong>Test</strong><small>No limit</small></button>
+<div class="evbar" id="serBar">
+<label for="serSel">Series</label>
+<div class="evrow"><select id="serSel"></select><button class="small" id="serEdit">Edit series</button></div>
+<p class="meta" id="serLim" style="margin:0 0 8px"></p>
+<div class="serform" id="serForm" style="display:none">
+<h2 id="serTitle">New series</h2>
+<label for="serName">Series name</label>
+<input id="serName" maxlength="30" placeholder="e.g. WeatherTech Championship" autocomplete="off">
+<div class="row" style="margin-top:8px">
+<div><label for="serDry">Max dry sets</label><input id="serDry" type="number" inputmode="numeric" min="1" placeholder="no limit"></div>
+<div><label for="serWet">Max wet sets</label><input id="serWet" type="number" inputmode="numeric" min="1" placeholder="no limit"></div>
 </div>
-<label class="chk" id="bronzeRow" style="display:none"><input type="checkbox" id="bronze"><span>Bronze test at this event (adds a 7th dry set)</span></label>
+<label for="serSes">Sessions (optional, separate with commas)</label>
+<input id="serSes" maxlength="200" placeholder="blank = Practice 1, Practice 2, Qualifying, Race" autocomplete="off">
+<div class="evrow" style="margin-top:12px"><button class="primary" id="serSave" style="width:auto;flex:2">Save series</button><button id="serCancel" style="flex:1">Cancel</button></div>
+<p class="meta" style="margin:0">Leave a max blank for no limit. Saved series stay on this device and can be used for any event.</p>
+<button class="small warn wide" id="serDel" style="display:none">Delete series</button>
+<p class="msg" id="serMsg"></p>
+</div>
+</div>
+<label class="chk" id="bronzeRow" style="display:none"><input type="checkbox" id="bronze"><span>Bronze test for this car (adds a 7th dry set)</span></label>
 
 <div class="stats">
 <div class="stat"><div class="num" id="DryN"></div><span>Dry used</span><div class="pips Dry" id="DryP"></div><div class="note" id="DryNote"></div></div>
@@ -241,7 +269,7 @@ button.send{border-color:var(--accent);font-weight:600}
 <span>Saved on this device only, so people you share the link with start fresh and can’t see your data. Clearing your browser data erases it.</span>
 <button class="small warn" id="reset">Clear this event</button>
 </footer>
-<p class="beta">V1.1 Beta. Please Do Not Share</p>
+<p class="beta">V1.2 Beta. Please Do Not Share</p>
 </main>
 
 <div class="sb" id="shareBox" role="dialog" aria-label="Send readings">
@@ -277,9 +305,28 @@ var FIN_GROUPS = [{ title: 'Hot pressure', short: 'hot pressure', rows: [['pf', 
 var PREP_GROUPS = [{ title: 'Durometer', short: 'durometer', rows: GROUPS[2].rows }];
 var prepShown = null;
 var LIMITS = { standard: { Dry: 5, Wet: 3 }, endurance: { Dry: 7, Wet: 5 }, sro: { Dry: 6, Wet: null }, test: { Dry: null, Wet: null } };
+var BUILTIN = [['standard', 'Michelin Pilot Standard'], ['endurance', 'Michelin Pilot Endurance'], ['sro', 'GT World Challenge America'], ['test', 'Test']];
+// A saved series (store.series) is {id, name, dry, wet, sessions}; null means no limit. Events point at one with the key 'c_' + id.
+function customKey(id) { return 'c_' + id; }
+function isCustom(key) { return /^c_/.test(String(key)); }
+// The saved series behind a key. If it was deleted, the event keeps its own copy (ev.snap), so old events still work.
+function findSeries(key, ev) {
+  var id = String(key).slice(2), s = store.series.filter(function (x) { return x.id === id; })[0];
+  return s || (ev && ev.snap && ev.snap.key === key ? ev.snap : null);
+}
+function snapOf(s) { return { key: customKey(s.id), name: s.name, dry: s.dry, wet: s.wet, sessions: s.sessions ? s.sessions.slice() : null }; }
+function limitsOf(ev) {
+  if (LIMITS[ev.event]) return LIMITS[ev.event];
+  var s = findSeries(ev.event, ev);
+  return s ? { Dry: s.dry, Wet: s.wet } : LIMITS.standard;
+}
+function limText(l) {
+  if (l.Dry === null && l.Wet === null) return 'No limit';
+  return (l.Dry === null ? 'unlimited dry' : l.Dry + ' dry') + ', ' + (l.Wet === null ? 'unlimited wet' : l.Wet + ' wet');
+}
 function limFor(t) {
-  var l = LIMITS[state.event][t];
-  if (state.event === 'sro' && t === 'Dry' && state.bronze) l += 1;
+  var l = limitsOf(state)[t];
+  if (state.event === 'sro' && t === 'Dry' && car.bronze && l !== null) l += 1;
   return l;
 }
 var state = null;
@@ -288,23 +335,40 @@ var tab = 'sets';
 var finishing = null;
 var justSaved = null;
 var RUNNO = {};
-var store = { events: [], current: null };
+var store = { events: [], current: null, series: [] };
 
 try {
   var raw = localStorage.getItem(STORE_KEY);
   if (raw) {
     var s3 = JSON.parse(raw);
     if (s3 && Array.isArray(s3.events)) {
+      s3.series = Array.isArray(s3.series) ? s3.series.filter(function (x) { return x && x.id && x.name; }) : [];
       s3.events.forEach(function (ev) {
-        if (!LIMITS[ev.event]) ev.event = 'standard';
-        if (!Array.isArray(ev.sets)) ev.sets = [];
-        ev.sets.forEach(function (st) { if (!Array.isArray(st.runs)) st.runs = []; });
+        var known = LIMITS[ev.event] || (isCustom(ev.event) && (ev.snap || s3.series.some(function (x) { return customKey(x.id) === ev.event; })));
+        if (!known) ev.event = 'standard';
+        // Saves from before cars existed kept the tire sets directly on the event; they become "Car 1"
+        if (!Array.isArray(ev.cars) || !ev.cars.length) {
+          ev.cars = [{ id: uid(), name: 'Car 1', bronze: !!ev.bronze, sets: Array.isArray(ev.sets) ? ev.sets : [] }];
+        }
+        delete ev.sets; delete ev.bronze;
+        ev.cars.forEach(function (c) {
+          if (!Array.isArray(c.sets)) c.sets = [];
+          c.sets.forEach(function (st) { if (!Array.isArray(st.runs)) st.runs = []; });
+        });
+        if (!ev.cars.some(function (c) { return c.id === ev.carId; })) ev.carId = ev.cars[0].id;
       });
       store = s3;
     }
   }
 } catch (e) {}
-if (!store.events.length) store.events.push({ id: uid(), name: 'Event 1', event: 'standard', date: '', sets: [] });
+// An event has one or more cars; each car has its own tire sets, runs and counts. `car` is the car being worked on.
+function newCar(name) { return { id: uid(), name: name, bronze: false, sets: [] }; }
+function newEvent(name) { var c = newCar('Car 1'); return { id: uid(), name: name, event: 'standard', date: '', cars: [c], carId: c.id }; }
+var car = null;
+function curCar() { return state.cars.filter(function (c) { return c.id === state.carId; })[0] || state.cars[0]; }
+function allSets() { var a = []; state.cars.forEach(function (c) { c.sets.forEach(function (s) { a.push(s); }); }); return a; }
+function switched() { finishing = null; justSaved = null; prepShown = null; pending = null; }
+if (!store.events.length) store.events.push(newEvent('Event 1'));
 state = store.events.filter(function (ev) { return ev.id === store.current; })[0] || store.events[0];
 function save() { store.current = state.id; try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {} }
 function $(id) { return document.getElementById(id); }
@@ -315,15 +379,46 @@ function esc(s) {
   });
 }
 function laps(s) { return s.runs.reduce(function (n, r) { return n + (r.laps || 0); }, 0); }
-function ofType(t) { return state.sets.filter(function (s) { return s.type === t; }); }
+function ofType(t) { return car.sets.filter(function (s) { return s.type === t; }); }
 function opts(arr) { return arr.map(function (a) { return '<option>' + esc(a) + '</option>'; }).join(''); }
 
 $('rGrid').innerHTML = grid(START_GROUPS, 's-');
 $('pGrid').innerHTML = grid(PREP_GROUPS, 'p-');
 $('sEnv').innerHTML = envBoxes('s-', 10);
 
+function seriesLabel(name, l) { return name + ' · ' + limText(l); }
+function renderSeries() {
+  var o = '';
+  BUILTIN.forEach(function (b) { o += '<option value="' + b[0] + '">' + esc(seriesLabel(b[1], LIMITS[b[0]])) + '</option>'; });
+  store.series.forEach(function (s) { o += '<option value="' + customKey(s.id) + '">' + esc(seriesLabel(s.name, { Dry: s.dry, Wet: s.wet })) + '</option>'; });
+  // An event can still use a series that was deleted from the list, using its own saved copy
+  if (isCustom(state.event) && !store.series.some(function (s) { return customKey(s.id) === state.event; }) && state.snap) {
+    o += '<option value="' + state.event + '">' + esc(seriesLabel(state.snap.name, { Dry: state.snap.dry, Wet: state.snap.wet })) + ' (removed)</option>';
+  }
+  o += '<option value="__new">+ New series…</option>';
+  $('serSel').innerHTML = o;
+  $('serSel').value = state.event;
+  // The closed dropdown cuts long names short on small phones, so the limits are also spelled out under it
+  $('serLim').textContent = 'Limits: ' + limText({ Dry: limFor('Dry'), Wet: limFor('Wet') });
+  $('serEdit').style.display = store.series.some(function (s) { return customKey(s.id) === state.event; }) ? '' : 'none';
+  $('serDel').textContent = pending === 'ser' ? 'Tap again to delete this series' : 'Delete series';
+}
+function renderCars() {
+  $('carChips').innerHTML = state.cars.map(function (c) {
+    var out = 0;
+    c.sets.forEach(function (st) { st.runs.forEach(function (r) { if (r.done === false) out++; }); });
+    return '<button data-car="' + c.id + '" aria-pressed="' + (c.id === car.id) + '">' + esc(c.name) + (out ? '<small>' + out + ' on track</small>' : '') + '</button>';
+  }).join('') + '<button class="small" id="carAdd">+ Add car</button>';
+  if (document.activeElement !== $('carName')) $('carName').value = car.name;
+  $('carDel').style.display = state.cars.length > 1 ? '' : 'none';
+  $('carDel').textContent = pending === 'car' ? 'Tap again to delete' : 'Delete car';
+}
+
 function render() {
+  car = curCar();
   numberRuns();
+  renderSeries();
+  renderCars();
   renderData();
   $('evSel').innerHTML = store.events.map(function (ev) {
     return '<option value="' + ev.id + '">' + esc(ev.name) + (ev.date ? ' · ' + fmtDate(ev.date) : '') + '</option>';
@@ -334,10 +429,7 @@ function render() {
   $('evDel').textContent = pending === 'ev' ? 'Tap again to delete' : 'Delete event';
   var lim = { Dry: limFor('Dry'), Wet: limFor('Wet') };
   $('bronzeRow').style.display = state.event === 'sro' ? '' : 'none';
-  $('bronze').checked = !!state.bronze;
-  document.querySelectorAll('[data-ev]').forEach(function (b) {
-    b.setAttribute('aria-pressed', b.dataset.ev === state.event);
-  });
+  $('bronze').checked = !!car.bronze;
 
   var missing = [];
   TYPES.forEach(function (t) {
@@ -363,27 +455,27 @@ function render() {
     note.className = 'note' + (used > lim[t] ? ' over' : '');
     note.textContent = used > lim[t] ? (used - lim[t]) + ' over limit' : (lim[t] - used ? (lim[t] - used) + ' left' : 'none left');
   });
-  $('sLaps').textContent = state.sets.reduce(function (n, s) { return n + laps(s); }, 0);
+  $('sLaps').textContent = car.sets.reduce(function (n, s) { return n + laps(s); }, 0);
 
   $('fillBtn').style.display = missing.length ? '' : 'none';
   $('fillBtn').textContent = 'Add all missing sets (' + missing.join(', ') + ')';
-  $('reset').textContent = pending === 'all' ? 'Tap again to clear' : 'Clear this event';
+  $('reset').textContent = pending === 'all' ? 'Tap again to clear' : (state.cars.length > 1 ? 'Clear this car' : 'Clear this event');
 
-  $('bySes').style.display = state.sets.length ? '' : 'none';
+  $('bySes').style.display = car.sets.length ? '' : 'none';
   $('sesList').innerHTML = sess().map(function (ses) {
     var names = [], n = 0;
-    state.sets.forEach(function (s) {
+    car.sets.forEach(function (s) {
       var rs = s.runs.filter(function (r) { return r.session === ses; });
       if (rs.length) { names.push(esc(s.name)); n += rs.reduce(function (a, r) { return a + (r.laps || 0); }, 0); }
     });
     return '<li><span>' + esc(ses) + '</span><span>' + (names.length ? names.join(', ') + ' · ' + n + (n === 1 ? ' lap' : ' laps') : '—') + '</span></li>';
   }).join('');
 
-  if (!state.sets.length) {
+  if (!car.sets.length) {
     $('sets').innerHTML = '<div class="empty">No tire sets yet. Add them below to start logging runs.</div>';
     return;
   }
-  $('sets').innerHTML = state.sets.map(function (s) {
+  $('sets').innerHTML = car.sets.map(function (s) {
     var runs = s.runs.map(function (r) {
       return '<li><span>' + esc(r.session) + ' · Run ' + (RUNNO[r.id] || '') + ' · ' + (r.done === false ? 'on track' : (r.laps ? r.laps + (r.laps === 1 ? ' lap' : ' laps') : 'no laps logged')) +
         '</span><button data-act="run" data-set="' + s.id + '" data-run="' + r.id + '" aria-label="Remove run">Remove</button></li>';
@@ -409,7 +501,12 @@ function val(c, k) {
   return has(c[k]) ? c[k] : null;
 }
 
-function defaultSessions(kind) {
+function defaultSessions(kind, ev) {
+  if (isCustom(kind)) {
+    var cs = findSeries(kind, ev);
+    if (cs && cs.sessions && cs.sessions.length) return cs.sessions.slice();
+    return ['Practice 1', 'Practice 2', 'Qualifying', 'Race'];
+  }
   if (kind === 'endurance') return ['Practice 1', 'Practice 2', 'Practice 3', 'Practice 4', 'Qualifying', 'Race'];
   if (kind === 'sro') return ['Practice 1', 'Practice 2', 'Qualifying', 'Race 1', 'Race 2'];
   if (kind === 'test') return ['Session 1', 'Session 2', 'Session 3'];
@@ -417,8 +514,8 @@ function defaultSessions(kind) {
 }
 
 function sess() {
-  if (!Array.isArray(state.sessions)) state.sessions = defaultSessions(state.event);
-  state.sets.forEach(function (st) {
+  if (!Array.isArray(state.sessions)) state.sessions = defaultSessions(state.event, state);
+  allSets().forEach(function (st) {
     st.runs.forEach(function (r) { if (state.sessions.indexOf(r.session) < 0) state.sessions.push(r.session); });
   });
   return state.sessions;
@@ -437,7 +534,7 @@ function durHtml(st) {
 }
 
 function loadPrep() {
-  var st = state.sets.filter(function (x) { return x.id === $('pSet').value; })[0];
+  var st = car.sets.filter(function (x) { return x.id === $('pSet').value; })[0];
   CORNERS.forEach(function (c) {
     GROUPS[2].rows.forEach(function (row) {
       var v = st && st.duro && st.duro[c] ? st.duro[c][row[0]] : undefined;
@@ -515,12 +612,12 @@ function runLines(st, r, head) {
   return L.filter(Boolean);
 }
 
-function msgHead() { return state.name + (state.date ? ' (' + fmtDate(state.date) + ')' : ''); }
+function msgHead() { return state.name + (state.date ? ' (' + fmtDate(state.date) + ')' : '') + (state.cars.length > 1 ? ' · ' + car.name : ''); }
 function runText(st, r) { return [msgHead()].concat(runLines(st, r, r.session + ', Run ' + RUNNO[r.id])).join('\n'); }
 
 function sessionText(ses) {
   var L = [msgHead(), 'SESSION REPORT: ' + ses], items = [], sets = [], totals = {};
-  state.sets.forEach(function (st) { st.runs.forEach(function (r) { if (r.session === ses && r.done !== false) items.push({ st: st, r: r }); }); });
+  car.sets.forEach(function (st) { st.runs.forEach(function (r) { if (r.session === ses && r.done !== false) items.push({ st: st, r: r }); }); });
   items.sort(function (a, b) { return RUNNO[a.r.id] - RUNNO[b.r.id]; });
   if (!items.length) { L.push('No completed runs.'); return L.join('\n'); }
   items.forEach(function (x) {
@@ -551,15 +648,18 @@ function shareText(text) {
   } else openShare(text);
 }
 
-function hasRuns() { return state.sets.some(function (st) { return st.runs.length; }); }
+function hasRuns() { return allSets().some(function (st) { return st.runs.length; }); }
 function dataRuns(st) { return st.runs.filter(function (r) { return r.c && Object.keys(r.c).length; }).length; }
 
 function numberRuns() {
   RUNNO = {};
-  var all = [], cnt = {};
-  state.sets.forEach(function (st, si) { st.runs.forEach(function (r, ri) { all.push({ r: r, t: r.t || 0, si: si, ri: ri }); }); });
-  all.sort(function (a, b) { return a.t - b.t || a.si - b.si || a.ri - b.ri; });
-  all.forEach(function (x) { cnt[x.r.session] = (cnt[x.r.session] || 0) + 1; RUNNO[x.r.id] = cnt[x.r.session]; });
+  // Run numbers count up per session, separately for each car
+  state.cars.forEach(function (c) {
+    var all = [], cnt = {};
+    c.sets.forEach(function (st, si) { st.runs.forEach(function (r, ri) { all.push({ r: r, t: r.t || 0, si: si, ri: ri }); }); });
+    all.sort(function (a, b) { return a.t - b.t || a.si - b.si || a.ri - b.ri; });
+    all.forEach(function (x) { cnt[x.r.session] = (cnt[x.r.session] || 0) + 1; RUNNO[x.r.id] = cnt[x.r.session]; });
+  });
 }
 
 function grid(groups, pre) {
@@ -609,7 +709,7 @@ function renderData() {
   document.querySelectorAll('[data-tab]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.tab === tab); });
   $('tabSets').style.display = tab === 'sets' ? '' : 'none';
   $('tabData').style.display = tab === 'data' ? '' : 'none';
-  var jb = $('sentBar'), jst = justSaved && state.sets.filter(function (st) { return st.id === justSaved.setId; })[0];
+  var jb = $('sentBar'), jst = justSaved && car.sets.filter(function (st) { return st.id === justSaved.setId; })[0];
   var jr = jst && jst.runs.filter(function (r) { return r.id === justSaved.runId; })[0];
   if (jr) {
     jb.style.display = '';
@@ -618,19 +718,19 @@ function renderData() {
   } else { justSaved = null; jb.style.display = 'none'; }
 
   var sel = $('dSet').value, sv = $('dSes').value, names = sess();
-  $('dSet').innerHTML = state.sets.length
-    ? state.sets.map(function (st) { return '<option value="' + st.id + '">' + esc(st.name) + ' (' + st.type + ')</option>'; }).join('')
+  $('dSet').innerHTML = car.sets.length
+    ? car.sets.map(function (st) { return '<option value="' + st.id + '">' + esc(st.name) + ' (' + st.type + ')</option>'; }).join('')
     : '<option value="">No sets yet</option>';
-  if (sel && state.sets.some(function (st) { return st.id === sel; })) $('dSet').value = sel;
+  if (sel && car.sets.some(function (st) { return st.id === sel; })) $('dSet').value = sel;
   $('dSes').innerHTML = opts(names);
   if (sv && names.indexOf(sv) >= 0) $('dSes').value = sv;
 
   var pv = $('pSet').value;
   $('pSet').innerHTML = $('dSet').innerHTML;
-  if (pv && state.sets.some(function (st) { return st.id === pv; })) $('pSet').value = pv;
+  if (pv && car.sets.some(function (st) { return st.id === pv; })) $('pSet').value = pv;
   if ($('pSet').value !== prepShown) loadPrep();
 
-  var cur = state.sets.filter(function (st) { return st.id === $('dSet').value; })[0], hot = '';
+  var cur = car.sets.filter(function (st) { return st.id === $('dSet').value; })[0], hot = '';
   if (cur) {
     var last = cur.runs.filter(function (r) {
       return r.done !== false && r.c && Object.keys(r.c).some(function (cn) { return has(r.c[cn].pf); });
@@ -643,12 +743,12 @@ function renderData() {
   $('lastHot').textContent = hot;
 
   $('sesEditList').innerHTML = names.map(function (n, i) {
-    var used = state.sets.some(function (st) { return st.runs.some(function (r) { return r.session === n; }); });
+    var used = car.sets.some(function (st) { return st.runs.some(function (r) { return r.session === n; }); });
     return '<li><span>' + esc(n) + '</span>' + (used ? '<span class="meta">has runs</span>' : '<button class="small" data-i="' + i + '" aria-label="Remove session">Remove</button>') + '</li>';
   }).join('');
 
   var open = [], done = [];
-  state.sets.forEach(function (st) {
+  car.sets.forEach(function (st) {
     st.runs.forEach(function (r) { (r.done === false ? open : done).push({ st: st, r: r }); });
   });
   var byNo = function (a, b) { return RUNNO[a.r.id] - RUNNO[b.r.id]; };
@@ -693,29 +793,130 @@ function arm(key) {
 
 function nextName(t) {
   var n = 1;
-  while (state.sets.some(function (s) { return s.name.toLowerCase() === (t[0] + n).toLowerCase(); })) n++;
+  while (car.sets.some(function (s) { return s.name.toLowerCase() === (t[0] + n).toLowerCase(); })) n++;
   return t[0] + n;
 }
 
-document.querySelector('.seg').onclick = function (e) {
-  var b = e.target.closest('button'); if (!b) return;
-  if (!hasRuns()) state.sessions = defaultSessions(b.dataset.ev);
-  state.event = b.dataset.ev; pending = null; save(); render();
+// ---- Series: the four built-in ones plus the user's own saved ones ----
+var serMode = null; // null = form closed, 'new' or the id of the series being edited
+function openSerForm(mode) {
+  serMode = mode;
+  var s = mode === 'new' ? null : store.series.filter(function (x) { return x.id === mode; })[0];
+  $('serTitle').textContent = s ? 'Edit series' : 'New series';
+  $('serName').value = s ? s.name : '';
+  $('serDry').value = s && s.dry !== null ? s.dry : '';
+  $('serWet').value = s && s.wet !== null ? s.wet : '';
+  $('serSes').value = s && s.sessions ? s.sessions.join(', ') : '';
+  $('serDel').style.display = s ? '' : 'none';
+  $('serMsg').textContent = '';
+  $('serForm').style.display = '';
+  $('serName').focus();
+}
+function closeSerForm() { serMode = null; $('serForm').style.display = 'none'; $('serMsg').textContent = ''; }
+function useSeries(key) {
+  state.event = key;
+  var s = isCustom(key) ? store.series.filter(function (x) { return customKey(x.id) === key; })[0] : null;
+  state.snap = s ? snapOf(s) : null;
+  if (!hasRuns()) state.sessions = defaultSessions(key, state);
+}
+function readLimit(id, label) {
+  var raw = $(id).value.trim();
+  if (raw === '') return { v: null };
+  var n = Number(raw);
+  if (!/^\d+$/.test(raw) || n < 1 || n > 99) return { err: label + ' must be a whole number from 1 to 99, or blank for no limit.' };
+  return { v: n };
+}
+
+$('serSel').onchange = function () {
+  var v = $('serSel').value;
+  pending = null;
+  if (v === '__new') { $('serSel').value = state.event; openSerForm('new'); return; }
+  closeSerForm(); useSeries(v); save(); render();
+};
+$('serEdit').onclick = function () {
+  var s = store.series.filter(function (x) { return customKey(x.id) === state.event; })[0];
+  if (s) openSerForm(s.id);
+};
+$('serCancel').onclick = function () { pending = null; closeSerForm(); render(); };
+$('serSave').onclick = function () {
+  var name = $('serName').value.trim().replace(/\s+/g, ' ');
+  var dry = readLimit('serDry', 'Max dry sets'), wet = readLimit('serWet', 'Max wet sets');
+  var err = '';
+  if (!name) err = 'Enter a name for this series.';
+  else if (BUILTIN.some(function (b) { return b[1].toLowerCase() === name.toLowerCase(); }) ||
+           store.series.some(function (x) { return x.id !== serMode && x.name.toLowerCase() === name.toLowerCase(); })) err = 'A series with that name already exists.';
+  else if (dry.err) err = dry.err;
+  else if (wet.err) err = wet.err;
+  var ses = [];
+  if (!err) {
+    $('serSes').value.split(',').forEach(function (p) {
+      p = p.trim().replace(/\s+/g, ' ');
+      if (p && ses.indexOf(p) < 0) ses.push(p);
+    });
+    if (ses.length > 12) err = 'Please use 12 sessions or fewer.';
+    else if (ses.some(function (p) { return p.length > 30; })) err = 'Session names must be 30 characters or fewer.';
+  }
+  if (err) { $('serMsg').textContent = err; return; }
+  var s = serMode === 'new' ? null : store.series.filter(function (x) { return x.id === serMode; })[0];
+  if (!s) { s = { id: uid() }; store.series.push(s); }
+  s.name = name; s.dry = dry.v; s.wet = wet.v; s.sessions = ses.length ? ses : null;
+  // Events already using this series keep their own copy up to date, in case the series is deleted later
+  store.events.forEach(function (ev) { if (ev.event === customKey(s.id)) ev.snap = snapOf(s); });
+  if (serMode === 'new') useSeries(customKey(s.id));
+  closeSerForm(); save(); render();
+};
+$('serDel').onclick = function () {
+  if (pending !== 'ser') { arm('ser'); return; }
+  var s = store.series.filter(function (x) { return x.id === serMode; })[0];
+  if (s) {
+    // Events that used it keep working with their own saved copy of the limits
+    store.events.forEach(function (ev) { if (ev.event === customKey(s.id)) ev.snap = snapOf(s); });
+    store.series = store.series.filter(function (x) { return x.id !== s.id; });
+  }
+  pending = null; closeSerForm(); save(); render();
 };
 
-$('bronze').onchange = function () { state.bronze = this.checked; save(); render(); };
+// ---- Cars: each car has its own tire sets, runs and counts ----
+$('carChips').onclick = function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'carAdd') {
+    var n = state.cars.length + 1;
+    while (state.cars.some(function (c) { return c.name.toLowerCase() === ('Car ' + n).toLowerCase(); })) n++;
+    var c = newCar('Car ' + n);
+    state.cars.push(c); state.carId = c.id; switched(); save(); render();
+    $('carBox').open = true; $('carName').focus(); $('carName').select();
+    return;
+  }
+  if (b.dataset.car && b.dataset.car !== state.carId) { state.carId = b.dataset.car; switched(); save(); render(); }
+};
+$('carName').onchange = function () {
+  var nm = $('carName').value.trim().replace(/\s+/g, ' ');
+  if (!nm) { $('carMsg').textContent = ''; render(); return; }
+  if (state.cars.some(function (c) { return c.id !== car.id && c.name.toLowerCase() === nm.toLowerCase(); })) {
+    $('carMsg').textContent = 'Another car already has that name.'; return;
+  }
+  $('carMsg').textContent = ''; car.name = nm; save(); render();
+};
+$('carDel').onclick = function () {
+  if (state.cars.length < 2) return;
+  if (pending !== 'car') { arm('car'); return; }
+  state.cars = state.cars.filter(function (c) { return c.id !== car.id; });
+  state.carId = state.cars[0].id; switched(); $('carMsg').textContent = ''; save(); render();
+};
+
+$('bronze').onchange = function () { car.bronze = this.checked; save(); render(); };
 
 $('addSet').onclick = function () {
   var name = $('aName').value.trim(), t = $('aType').value, lim = limFor(t);
   if (!name) { $('addMsg').textContent = 'Enter a name for this set.'; return; }
-  if (state.sets.some(function (s) { return s.name.toLowerCase() === name.toLowerCase(); })) {
+  if (car.sets.some(function (s) { return s.name.toLowerCase() === name.toLowerCase(); })) {
     $('addMsg').textContent = 'A set with that name already exists.'; return;
   }
   if (lim !== null && ofType(t).length >= lim) {
-    $('addMsg').textContent = 'You already have ' + lim + ' ' + t.toLowerCase() + ' sets for this event.'; return;
+    $('addMsg').textContent = 'You already have ' + lim + ' ' + t.toLowerCase() + ' sets for ' + (state.cars.length > 1 ? 'this car' : 'this event') + '.'; return;
   }
   $('addMsg').textContent = '';
-  state.sets.push({ id: uid(), name: name, type: t, prior: Math.max(0, parseInt($('aPrior').value, 10) || 0), runs: [] });
+  car.sets.push({ id: uid(), name: name, type: t, prior: Math.max(0, parseInt($('aPrior').value, 10) || 0), runs: [] });
   $('aName').value = ''; $('aPrior').value = '0'; save(); render();
 };
 
@@ -723,7 +924,7 @@ $('fillBtn').onclick = function () {
   TYPES.forEach(function (t) {
     var L = limFor(t);
     while (L !== null && ofType(t).length < L) {
-      state.sets.push({ id: uid(), name: nextName(t), type: t, runs: [] });
+      car.sets.push({ id: uid(), name: nextName(t), type: t, runs: [] });
     }
   });
   $('addMsg').textContent = ''; save(); render();
@@ -731,30 +932,30 @@ $('fillBtn').onclick = function () {
 
 $('sets').onclick = function (e) {
   var b = e.target.closest('button'); if (!b) return;
-  var s = state.sets.filter(function (x) { return x.id === b.dataset.set; })[0];
+  var s = car.sets.filter(function (x) { return x.id === b.dataset.set; })[0];
   if (!s) return;
   if (b.dataset.act === 'run') {
     s.runs = s.runs.filter(function (r) { return r.id !== b.dataset.run; });
     save(); render();
   } else if (pending === s.id) {
-    state.sets = state.sets.filter(function (x) { return x.id !== s.id; });
+    car.sets = car.sets.filter(function (x) { return x.id !== s.id; });
     pending = null; save(); render();
   } else { arm(s.id); }
 };
 
 $('reset').onclick = function () {
-  if (pending === 'all') { state.sets = []; pending = null; save(); render(); }
+  if (pending === 'all') { car.sets = []; pending = null; save(); render(); }
   else arm('all');
 };
 
 $('evSel').onchange = function () {
   state = store.events.filter(function (ev) { return ev.id === $('evSel').value; })[0] || state;
-  pending = null; save(); render();
+  switched(); closeSerForm(); save(); render();
 };
 
 $('evNew').onclick = function () {
-  var ev = { id: uid(), name: 'Event ' + (store.events.length + 1), event: 'standard', date: '', sets: [] };
-  store.events.push(ev); state = ev; pending = null; save(); render();
+  var ev = newEvent('Event ' + (store.events.length + 1));
+  store.events.push(ev); state = ev; switched(); closeSerForm(); save(); render();
   $('evName').focus(); $('evName').select();
 };
 
@@ -769,8 +970,8 @@ $('evNoDate').onclick = function () { state.date = ''; save(); render(); };
 $('evDel').onclick = function () {
   if (pending !== 'ev') { arm('ev'); return; }
   store.events = store.events.filter(function (ev) { return ev.id !== state.id; });
-  if (!store.events.length) store.events.push({ id: uid(), name: 'Event 1', event: 'standard', created: Date.now(), sets: [] });
-  state = store.events[store.events.length - 1]; pending = null; save(); render();
+  if (!store.events.length) store.events.push(newEvent('Event 1'));
+  state = store.events[store.events.length - 1]; switched(); closeSerForm(); save(); render();
 };
 
 document.querySelector('.tabs').onclick = function (e) {
@@ -782,7 +983,7 @@ $('dSet').onchange = renderData;
 $('pSet').onchange = loadPrep;
 
 $('savePrep').onclick = function () {
-  var st = state.sets.filter(function (x) { return x.id === $('pSet').value; })[0];
+  var st = car.sets.filter(function (x) { return x.id === $('pSet').value; })[0];
   if (!st) { $('prepMsg').textContent = 'Add a tire set first.'; return; }
   var c = readC('p-');
   if (!c) { $('prepMsg').textContent = 'Enter at least one reading.'; return; }
@@ -793,7 +994,7 @@ $('savePrep').onclick = function () {
 
 $('startRun').onclick = function () {
   justSaved = null;
-  var st = state.sets.filter(function (x) { return x.id === $('dSet').value; })[0];
+  var st = car.sets.filter(function (x) { return x.id === $('dSet').value; })[0];
   if (!st) { $('readMsg').textContent = 'Add a tire set first, on the Tire sets tab.'; return; }
   if (!$('dSes').value) { $('readMsg').textContent = 'Add a session first (Edit sessions).'; return; }
   $('readMsg').textContent = '';
@@ -806,7 +1007,7 @@ $('startRun').onclick = function () {
 
 $('openRuns').onclick = function (e) {
   var b = e.target.closest('button'); if (!b) return;
-  var st = state.sets.filter(function (x) { return x.id === b.dataset.set; })[0]; if (!st) return;
+  var st = car.sets.filter(function (x) { return x.id === b.dataset.set; })[0]; if (!st) return;
   var r = st.runs.filter(function (x) { return x.id === b.dataset.run; })[0]; if (!r) return;
   var act = b.dataset.act;
   if (act === 'finish') { finishing = r.id; render(); }
@@ -830,7 +1031,7 @@ $('openRuns').onclick = function (e) {
 $('readings').onclick = function (e) {
   var b = e.target.closest('button'); if (!b) return;
   if (b.dataset.act === 'sendses') { shareText(sessionText(sess()[parseInt(b.dataset.i, 10)])); return; }
-  var st = state.sets.filter(function (x) { return x.id === b.dataset.set; })[0]; if (!st) return;
+  var st = car.sets.filter(function (x) { return x.id === b.dataset.set; })[0]; if (!st) return;
   var r = st.runs.filter(function (x) { return x.id === b.dataset.run; })[0]; if (!r) return;
   if (b.dataset.act === 'send') { shareText(runText(st, r)); return; }
   st.runs = st.runs.filter(function (x) { return x.id !== r.id; });
@@ -853,7 +1054,7 @@ $('sesEditList').onclick = function (e) {
 $('sentBar').onclick = function (e) {
   var b = e.target.closest('button'); if (!b || !justSaved) return;
   if (b.dataset.act === 'dismiss') { justSaved = null; render(); return; }
-  var st = state.sets.filter(function (x) { return x.id === justSaved.setId; })[0];
+  var st = car.sets.filter(function (x) { return x.id === justSaved.setId; })[0];
   var r = st && st.runs.filter(function (x) { return x.id === justSaved.runId; })[0];
   if (r) shareText(runText(st, r));
 };
