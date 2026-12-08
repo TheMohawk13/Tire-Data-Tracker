@@ -4,9 +4,9 @@
 
 Code on GitHub: https://github.com/TheMohawk13/Tire-Data-Tracker
 
-Currently on V1.2 Beta
+Currently on V1.3 Beta
 
-Everything the Tire Set Tracker does (dry and wet allocation, sessions, laps, saved events), plus a **Runs** tab for recording each run's pressures and temperatures, a garage prep section for durometer readings on each tire set, and buttons to send a run or a whole session to the engineer.
+Everything the Tire Set Tracker does (dry and wet allocation, sessions, laps, saved events), plus a **Runs** tab for recording each run's pressures and temperatures, a garage prep section for durometer readings on each tire set, buttons to send a run or a whole session to the engineer, a **History** tab for looking back at past events, and a backup file for keeping your data safe or moving it to another device.
 
 Created by Ryne Hoover Transportation.
 
@@ -22,6 +22,8 @@ The icon has a blue accent so you can tell it apart from Tire Set Tracker.
 ## How to use it
 
 **Tire sets tab** works like Tire Set Tracker: create an event, pick a series from the **Series** list, and add your sets. The list starts with Michelin Pilot Standard (5 dry, 3 wet), Michelin Pilot Endurance (7 dry, 5 wet), GT World Challenge America (6 dry, unlimited wet) and Test (no limit), and each entry shows its limits. Laps and the allocation counters come from the runs you record on the Runs tab.
+
+**Track.** Each event has a **Track** box under the event name. Type the track once and it is offered again for your other events; "road america" and "Road America" count as the same track. Events from before V1.3 start with the box blank.
 
 **Your own series.** Choose **+ New series…** at the bottom of the Series list, type a name (for example WeatherTech Championship, Porsche Carrera Cup or Lamborghini Super Trofeo), the **Max dry sets** and the **Max wet sets**, and tap **Save series**. Leave a max blank for no limit. You can also list the series' sessions, separated by commas; leave that blank to use Practice 1, Practice 2, Qualifying and Race. Your series then sits in the list with the built-in ones and shows its counters, "N left" and over-limit warnings the same way. To change one, select it and tap **Edit series**. To remove one, open Edit series and tap **Delete series** twice; events that used it keep their limits. Saved series stay on this device and can be used for any event. The four built-in series can't be edited.
 
@@ -66,6 +68,21 @@ LF 188/182/174 (in-out +14)
 
 **Edit sessions.** Under **Start a run**, open **Edit sessions** to add sessions (for example "Practice 5" or "Race 2") or remove ones you don't need. A session that already has runs can't be removed. New events start with a default list that depends on the series (the built-in ones, or the sessions you saved with your own series), and you can change it.
 
+## History: looking back at past events
+
+The **History** tab looks across every event saved on the device and lists the finished runs that match what you pick. You can filter by **Track**, by **Dry** or **Wet** tires, by an **Ambient temp** range and by a **Track temp** range (type a from and a to, or just one of them). Runs with no temperature entered are left out while a temperature filter is on. Each run shows its event, track and date, the set, session and run number, laps, the cold and hot pressures and the change for each tire, the tire temperatures, and the ambient and track temperatures. **Open event** jumps to that run's event on the Runs tab. History only shows what you recorded; it does not calculate averages.
+
+## Backup and moving to another device
+
+At the bottom of the **Tire sets** tab, **Backup and moving devices** has two buttons.
+
+- **Save all my data** makes one file (tire-data-DATE.json) with every event, car, set and run. On a phone the share sheet opens, so you can save it to Files, AirDrop it, or send it by email or message. Where the share sheet is not available the file goes to your downloads.
+- **Bring in data** reads one of those files and merges it into what is already on the device. It never replaces your data. New events, sets and runs are added. If the same item was changed on both devices, the most recently changed copy wins (an item is replaced as a whole, so an event renamed on one device and re-dated on the other keeps only the newer of the two). Something you deleted stays deleted unless the file has a copy that was changed after the deletion.
+
+To move from a phone to a tablet, save the file on the phone, then open the tablet's copy of the app and bring that file in. For the cleanest result, set up an event on one device, bring it into the other, and only then log runs on either; two tire sets with the same name created separately on two devices become two sets, the second one shown as, for example, "D1 (2)". Run numbers are worked out from the time each run was sent out, so if both devices log the same session the numbers follow that order.
+
+A phone browser tab can have its data cleared after a few weeks of not being opened, so add the app to your Home Screen (the reminder at the top of the page shows only in a browser tab), and save a backup file now and then.
+
 ## Fixing mistakes
 
 - **Discard a run that is still on track:** tap **Discard**, then tap it again to confirm.
@@ -75,7 +92,7 @@ LF 188/182/174 (in-out +14)
 
 ## Where your data lives
 
-Everything is saved on **your own device only**. People you share the link with start with a blank copy. Clearing your browser's website data erases it, and a different phone or browser will not have your events.
+Everything is saved on **your own device only**. People you share the link with start with a blank copy. Clearing your browser's website data erases it, and a different phone or browser will not have your events unless you bring in a backup file (see above).
 
 ---
 

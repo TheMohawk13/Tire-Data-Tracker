@@ -82,7 +82,7 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;col
 .sp-co{font-size:1.5rem;letter-spacing:.02em}
 .beta{margin:18px 0 0;text-align:center;color:var(--muted);font-size:.85rem;font-weight:600;letter-spacing:.02em}
 #splash .beta{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));margin:0}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
 .tabs button{min-height:46px;font-weight:600;background:var(--surface)}
 .tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
 .rd{flex:1;min-width:0;padding:2px 0}
@@ -121,6 +121,18 @@ button.send{border-color:var(--accent);font-weight:600}
 .serform{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 12px}
 .serform h2{margin-bottom:4px}
 .serform label{margin-top:8px}
+.msg.ok{color:var(--text)}
+.hhead{margin:16px 0 8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.hhead strong{font-size:1.1rem}
+.hrun{padding:10px 12px 10px 14px}
+.hrun .rdtop{align-items:flex-start;gap:8px}
+.hrun .rdtop button{flex:none;white-space:nowrap}
+.hrun .rt{margin-top:2px}
+.hnote{margin:0 0 10px}
+.hfilt{margin-bottom:12px}
+.hfilt .row input{min-width:0}
+.hbtn{display:flex;gap:8px;margin-top:4px}
+.hbtn button{flex:1}
 </style>
 </head>
 <body>
@@ -155,16 +167,23 @@ button.send{border-color:var(--accent);font-weight:600}
 <div class="sp-title num">Tire Data Tracking</div>
 <div class="sp-by">created by</div>
 <div class="sp-co num">Ryne Hoover Transportation⁣⁢⁤⁢⁤⁢⁤⁢⁢⁢⁤⁢⁢⁢⁤⁢⁢⁢⁤⁢⁤⁢⁤⁢⁢⁢⁢⁤⁢⁤⁤⁢⁤⁢⁢⁤⁤⁢⁤⁤⁤⁢⁢⁤⁤⁢⁤⁤⁢⁢⁤⁤⁢⁢⁤⁢⁤⁢⁤⁤⁢⁢⁤⁢⁤⁢⁢⁤⁤⁢⁤⁤⁢⁢⁢⁤⁤⁢⁤⁤⁢⁢⁢⁤⁤⁤⁢⁢⁤⁢⁢⁤⁤⁢⁢⁢⁤⁢⁤⁤⁢⁢⁢⁤⁢⁢⁢⁤⁤⁢⁢⁤⁤⁢⁤⁤⁢⁢⁢⁤⁢⁢⁢⁤⁤⁢⁤⁤⁤⁢⁤⁤⁢⁢⁢⁢⁤⁢⁤⁤⁢⁢⁢⁤⁤⁢⁤⁤⁢⁢⁢⁤⁤⁢⁤⁤⁢⁢⁤⁢⁢⁣</div>
-<div class="beta">V1.2 Beta. Please Do Not Share</div>
+<div class="beta">V1.3 Beta. Please Do Not Share</div>
 </div>
 <main>
 <h1>Tire data tracking</h1>
 <p class="sub">Sets, laps and readings for every event.</p>
 
+<div class="bar" id="a2hs" style="display:none">
+<div><strong>Add this to your Home Screen</strong><div class="meta">You are in a browser tab. Your data is kept longer, and the app opens faster, when it is added to the Home Screen (use the Share or browser menu, then Add to Home Screen).</div></div>
+<button id="a2hsX" aria-label="Dismiss">×</button>
+</div>
+
 <div class="evbar">
 <label for="evSel">Saved events</label>
 <div class="evrow"><select id="evSel"></select><button class="small" id="evNew">New event</button></div>
 <div class="evrow"><input id="evName" maxlength="40" placeholder="Event name, e.g. Road America" aria-label="Event name" autocomplete="off"><button class="small warn" id="evDel">Delete event</button></div>
+<label for="evTrack">Track (used to compare events in History)</label>
+<div class="evrow"><input id="evTrack" maxlength="40" list="trackList" placeholder="e.g. Road America" autocomplete="off"><datalist id="trackList"></datalist></div>
 <label for="evDate">Event date (optional)</label>
 <div class="evrow"><input type="date" id="evDate"><button class="small" id="evNoDate">No date</button></div>
 </div>
@@ -179,7 +198,7 @@ button.send{border-color:var(--accent);font-weight:600}
 </details>
 </div>
 
-<nav class="tabs" aria-label="Sections"><button data-tab="sets" aria-pressed="true">Tire sets</button><button data-tab="data" aria-pressed="false">Runs</button></nav>
+<nav class="tabs" aria-label="Sections"><button data-tab="sets" aria-pressed="true">Tire sets</button><button data-tab="data" aria-pressed="false">Runs</button><button data-tab="hist" aria-pressed="false">History</button></nav>
 
 <div id="tabSets">
 <div class="evbar" id="serBar">
@@ -240,6 +259,16 @@ button.send{border-color:var(--accent);font-weight:600}
 <p class="msg" id="prepMsg"></p>
 </section>
 
+<section id="backupBox">
+<h2>Backup and moving devices</h2>
+<p class="meta" style="margin:0 0 10px">Your data lives only on this device. Save it to a file to keep a backup, or to move it to another phone or tablet, then bring the file in there. Bringing in adds what is new and never wipes what is already on the device.</p>
+<button class="primary" id="bkSave">Save all my data</button>
+<button class="wide" id="bkLoad">Bring in data</button>
+<input type="file" id="bkFile" accept="application/json,.json" style="display:none" aria-label="Choose a saved data file">
+<p class="meta" id="bkLast" style="margin:8px 0 0"></p>
+<p class="msg" id="bkMsg" role="status"></p>
+</section>
+
 </div>
 
 <div id="tabData" style="display:none">
@@ -265,11 +294,29 @@ button.send{border-color:var(--accent);font-weight:600}
 <div id="readings"></div>
 </div>
 
+<div id="tabHist" style="display:none">
+<section class="hfilt">
+<h2>History</h2>
+<p class="meta hnote">Looks back across every saved event on this device, not just the one selected above. Finished runs only.</p>
+<div class="row">
+<div><label for="hTrack">Track</label><select id="hTrack"></select></div>
+<div><label for="hType">Tires</label><select id="hType"><option value="">Dry and wet</option><option value="Dry">Dry only</option><option value="Wet">Wet only</option></select></div>
+</div>
+<label for="hAmbMin">Ambient temp, from and to</label>
+<div class="row"><input id="hAmbMin" type="number" inputmode="decimal" step="any" placeholder="from" aria-label="Ambient temp from"><input id="hAmbMax" type="number" inputmode="decimal" step="any" placeholder="to" aria-label="Ambient temp to"></div>
+<label for="hTrkMin">Track temp, from and to</label>
+<div class="row"><input id="hTrkMin" type="number" inputmode="decimal" step="any" placeholder="from" aria-label="Track temp from"><input id="hTrkMax" type="number" inputmode="decimal" step="any" placeholder="to" aria-label="Track temp to"></div>
+<div class="hbtn"><button class="small" id="hClear">Clear filters</button></div>
+</section>
+<p class="meta" id="hCount"></p>
+<div id="hList"></div>
+</div>
+
 <footer>
 <span>Saved on this device only, so people you share the link with start fresh and can’t see your data. Clearing your browser data erases it.</span>
 <button class="small warn" id="reset">Clear this event</button>
 </footer>
-<p class="beta">V1.2 Beta. Please Do Not Share</p>
+<p class="beta">V1.3 Beta. Please Do Not Share</p>
 </main>
 
 <div class="sb" id="shareBox" role="dialog" aria-label="Send readings">
@@ -335,7 +382,7 @@ var tab = 'sets';
 var finishing = null;
 var justSaved = null;
 var RUNNO = {};
-var store = { events: [], current: null, series: [] };
+var store = { events: [], current: null, series: [], gone: {} };
 
 try {
   var raw = localStorage.getItem(STORE_KEY);
@@ -343,6 +390,8 @@ try {
     var s3 = JSON.parse(raw);
     if (s3 && Array.isArray(s3.events)) {
       s3.series = Array.isArray(s3.series) ? s3.series.filter(function (x) { return x && x.id && x.name; }) : [];
+      // V1.3: ids of things that were deleted here and when, so bringing in a file from another device does not bring them back
+      if (!s3.gone || typeof s3.gone !== 'object' || Array.isArray(s3.gone)) s3.gone = {};
       s3.events.forEach(function (ev) {
         var known = LIMITS[ev.event] || (isCustom(ev.event) && (ev.snap || s3.series.some(function (x) { return customKey(x.id) === ev.event; })));
         if (!known) ev.event = 'standard';
@@ -351,6 +400,7 @@ try {
           ev.cars = [{ id: uid(), name: 'Car 1', bronze: !!ev.bronze, sets: Array.isArray(ev.sets) ? ev.sets : [] }];
         }
         delete ev.sets; delete ev.bronze;
+        if (typeof ev.track !== 'string') ev.track = '';
         ev.cars.forEach(function (c) {
           if (!Array.isArray(c.sets)) c.sets = [];
           c.sets.forEach(function (st) { if (!Array.isArray(st.runs)) st.runs = []; });
@@ -370,7 +420,51 @@ function allSets() { var a = []; state.cars.forEach(function (c) { c.sets.forEac
 function switched() { finishing = null; justSaved = null; prepShown = null; pending = null; }
 if (!store.events.length) store.events.push(newEvent('Event 1'));
 state = store.events.filter(function (ev) { return ev.id === store.current; })[0] || store.events[0];
-function save() { store.current = state.id; try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {} }
+// ---- Change stamps (V1.3) ----
+// Every series, event, car, set and run carries `u`, the time it last changed. save() works out what changed by comparing each record
+// with how it looked at the last save, so no other code has to remember to stamp. Anything that disappears is noted in store.gone.
+// Bringing in a file from another device uses these to decide which copy of an item is newer.
+var SIG = Object.create(null);
+function eachRec(fn, S) {
+  S = S || store;
+  S.series.forEach(function (s) { fn(s, []); });
+  S.events.forEach(function (ev) {
+    fn(ev, ['cars', 'carId']);
+    ev.cars.forEach(function (c) {
+      fn(c, ['sets']);
+      c.sets.forEach(function (st) { fn(st, ['runs']); st.runs.forEach(function (r) { fn(r, []); }); });
+    });
+  });
+}
+function recSig(r, skip) {
+  var o = {};
+  Object.keys(r).forEach(function (k) { if (k !== 'u' && skip.indexOf(k) < 0) o[k] = r[k]; });
+  return JSON.stringify(o);
+}
+function resetSig() { SIG = Object.create(null); eachRec(function (r, skip) { SIG[r.id] = recSig(r, skip); }); }
+function stamp() {
+  var now = Date.now(), seen = Object.create(null);
+  eachRec(function (r, skip) {
+    var sg = recSig(r, skip);
+    seen[r.id] = true;
+    if (SIG[r.id] !== sg) { r.u = now; SIG[r.id] = sg; }
+  });
+  var lost = false;
+  Object.keys(SIG).forEach(function (id) { if (!seen[id]) { store.gone[id] = now; delete SIG[id]; lost = true; } });
+  if (lost) {
+    var ks = Object.keys(store.gone);
+    if (ks.length > 3000) {   // keep the list from growing for ever: forget the oldest
+      ks.sort(function (a, b) { return store.gone[a] - store.gone[b]; }).slice(0, ks.length - 2500).forEach(function (k) { delete store.gone[k]; });
+    }
+  }
+}
+store.events.forEach(fixSessions);
+resetSig();
+function save() {
+  store.current = state.id;
+  stamp();
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {}
+}
 function $(id) { return document.getElementById(id); }
 function uid() { return Math.random().toString(36).slice(2, 9); }
 function esc(s) {
@@ -425,6 +519,10 @@ function render() {
   }).join('');
   $('evSel').value = state.id;
   if (document.activeElement !== $('evName')) $('evName').value = state.name;
+  renderA2hs();
+  $('bkLast').textContent = store.backup ? 'Last backup file saved from this device: ' + new Date(store.backup).toLocaleString() + '.' : 'No backup file has been saved from this device yet.';
+  if (document.activeElement !== $('evTrack')) $('evTrack').value = state.track || '';
+  $('trackList').innerHTML = trackNames().map(function (t) { return '<option value="' + esc(t) + '">'; }).join('');
   if (document.activeElement !== $('evDate')) $('evDate').value = state.date || '';
   $('evDel').textContent = pending === 'ev' ? 'Tap again to delete' : 'Delete event';
   var lim = { Dry: limFor('Dry'), Wet: limFor('Wet') };
@@ -513,11 +611,18 @@ function defaultSessions(kind, ev) {
   return ['Practice 1', 'Practice 2', 'Qualifying', 'Race'];
 }
 
-function sess() {
-  if (!Array.isArray(state.sessions)) state.sessions = defaultSessions(state.event, state);
-  allSets().forEach(function (st) {
-    st.runs.forEach(function (r) { if (state.sessions.indexOf(r.session) < 0) state.sessions.push(r.session); });
+// An event's session list is filled in (and topped up with any session its runs use) as soon as the event is loaded or merged,
+// so that merely looking at an event never changes it. Otherwise it would look "newly edited" and win over a real edit made elsewhere.
+function fixSessions(ev) {
+  if (!Array.isArray(ev.sessions)) ev.sessions = defaultSessions(ev.event, ev);
+  ev.cars.forEach(function (c) {
+    c.sets.forEach(function (st) {
+      st.runs.forEach(function (r) { if (ev.sessions.indexOf(r.session) < 0) ev.sessions.push(r.session); });
+    });
   });
+}
+function sess() {
+  fixSessions(state);
   return state.sessions;
 }
 
@@ -651,16 +756,18 @@ function shareText(text) {
 function hasRuns() { return allSets().some(function (st) { return st.runs.length; }); }
 function dataRuns(st) { return st.runs.filter(function (r) { return r.c && Object.keys(r.c).length; }).length; }
 
-function numberRuns() {
-  RUNNO = {};
-  // Run numbers count up per session, separately for each car
-  state.cars.forEach(function (c) {
+// Run numbers count up per session, separately for each car
+function runNos(ev) {
+  var map = {};
+  ev.cars.forEach(function (c) {
     var all = [], cnt = {};
     c.sets.forEach(function (st, si) { st.runs.forEach(function (r, ri) { all.push({ r: r, t: r.t || 0, si: si, ri: ri }); }); });
     all.sort(function (a, b) { return a.t - b.t || a.si - b.si || a.ri - b.ri; });
-    all.forEach(function (x) { cnt[x.r.session] = (cnt[x.r.session] || 0) + 1; RUNNO[x.r.id] = cnt[x.r.session]; });
+    all.forEach(function (x) { cnt[x.r.session] = (cnt[x.r.session] || 0) + 1; map[x.r.id] = cnt[x.r.session]; });
   });
+  return map;
 }
+function numberRuns() { RUNNO = runNos(state); }
 
 function grid(groups, pre) {
   return groups.map(function (g) {
@@ -687,8 +794,10 @@ function readC(pre) {
   return any ? c : null;
 }
 
-function runHtml(st, r) {
-  var c = r.c || {}, hasData = Object.keys(c).length;
+// The readings table for one run (cold, hot, change, tire temps); empty when the run has no readings
+function runTable(r) {
+  var c = r.c || {};
+  if (!Object.keys(c).length) return '';
   var head = '<tr><th></th>' + CORNERS.map(function (cn) { return '<th>' + cn + '</th>'; }).join('') + '</tr>';
   var body = DISPLAY.map(function (row) {
     var vals = CORNERS.map(function (cn) { return val(c[cn], row[0]); });
@@ -699,16 +808,23 @@ function runHtml(st, r) {
       return '<td>' + (v === null ? '·' : (calc && v > 0 ? '+' : '') + (isP ? fmtPsi(v) : v)) + '</td>';
     }).join('') + '</tr>';
   }).join('');
+  return '<table class="rt">' + head + body + '</table>';
+}
+
+function runHtml(st, r) {
   return '<li class="rdx"><div class="rdtop"><strong>Run ' + (RUNNO[r.id] || '') + ' · ' + esc(st.name) +
     (r.laps ? ' · ' + r.laps + (r.laps === 1 ? ' lap' : ' laps') : '') + '</strong>' +
     '<span class="btns"><button class="send" data-act="send" data-set="' + st.id + '" data-run="' + r.id + '">Send</button><button data-act="rm" data-set="' + st.id + '" data-run="' + r.id + '" aria-label="Remove run">Remove</button></span></div>' +
-    (hasData ? '<table class="rt">' + head + body + '</table>' : '') + envHtml(r) + '</li>';
+    runTable(r) + envHtml(r) + '</li>';
 }
 
 function renderData() {
   document.querySelectorAll('[data-tab]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.tab === tab); });
   $('tabSets').style.display = tab === 'sets' ? '' : 'none';
   $('tabData').style.display = tab === 'data' ? '' : 'none';
+  $('tabHist').style.display = tab === 'hist' ? '' : 'none';
+  $('reset').style.display = tab === 'hist' ? 'none' : '';
+  if (tab === 'hist') renderHist();
   var jb = $('sentBar'), jst = justSaved && car.sets.filter(function (st) { return st.id === justSaved.setId; })[0];
   var jr = jst && jst.runs.filter(function (r) { return r.id === justSaved.runId; })[0];
   if (jr) {
@@ -784,6 +900,97 @@ function renderData() {
 function fmtDate(d) {
   var p = String(d).split('-');
   return p.length === 3 ? new Date(p[0], p[1] - 1, p[2]).toLocaleDateString() : '';
+}
+
+// ---- Tracks and History (V1.3) ----
+function trackKey(t) { return String(t || '').trim().replace(/\s+/g, ' ').toLowerCase(); }
+// Every track typed on any event, each spelled the way it was first typed
+function trackNames() {
+  var seen = Object.create(null), out = [];
+  store.events.forEach(function (ev) {
+    var t = String(ev.track || '').trim().replace(/\s+/g, ' '), k = trackKey(t);
+    if (t && !seen[k]) { seen[k] = true; out.push(t); }
+  });
+  return out.sort(function (a, b) { return a.toLowerCase() < b.toLowerCase() ? -1 : 1; });
+}
+// "road america" typed on one event and "Road America" on another count as the same track
+function normTrack(v) {
+  var t = String(v || '').trim().replace(/\s+/g, ' ');
+  var same = trackNames().filter(function (n) { return trackKey(n) === trackKey(t); })[0];
+  return same || t;
+}
+function seriesName(ev) {
+  var b = BUILTIN.filter(function (x) { return x[0] === ev.event; })[0];
+  if (b) return b[1];
+  var s = isCustom(ev.event) ? findSeries(ev.event, ev) : null;
+  return s ? s.name : '';
+}
+function inRange(v, lo, hi) {
+  if (lo === null && hi === null) return true;
+  if (v === null) return false;
+  return !(lo !== null && v < lo) && !(hi !== null && v > hi);
+}
+function hNum(id) { var v = parseFloat($(id).value); return isNaN(v) ? null : v; }
+var histLimit = 40;
+function renderHist() {
+  var cur = $('hTrack').value || '';
+  var o = '<option value="">All tracks</option>' + trackNames().map(function (t) { return '<option value="' + esc(trackKey(t)) + '">' + esc(t) + '</option>'; }).join('');
+  if (store.events.some(function (ev) { return !trackKey(ev.track); })) o += '<option value="__none">No track entered</option>';
+  $('hTrack').innerHTML = o;
+  $('hTrack').value = cur;
+  if ($('hTrack').selectedIndex < 0) $('hTrack').selectedIndex = 0;
+  renderHistList();
+}
+function renderHistList() {
+  var tk = $('hTrack').value, ty = $('hType').value;
+  var a0 = hNum('hAmbMin'), a1 = hNum('hAmbMax'), t0 = hNum('hTrkMin'), t1 = hNum('hTrkMax'), tmp;
+  if (a0 !== null && a1 !== null && a0 > a1) { tmp = a0; a0 = a1; a1 = tmp; }
+  if (t0 !== null && t1 !== null && t0 > t1) { tmp = t0; t0 = t1; t1 = tmp; }
+  var groups = [], total = 0;
+  store.events.forEach(function (ev) {
+    var k = trackKey(ev.track);
+    if (tk === '__none' ? k !== '' : (tk && k !== tk)) return;
+    var rn = runNos(ev), items = [], newest = 0;
+    ev.cars.forEach(function (c) {
+      c.sets.forEach(function (st) {
+        if (ty && st.type !== ty) return;
+        st.runs.forEach(function (r) {
+          if (r.done === false) return;
+          if (!inRange(envVal(r, 'amb'), a0, a1) || !inRange(envVal(r, 'track'), t0, t1)) return;
+          items.push({ c: c, st: st, r: r, no: rn[r.id] || '' });
+          if ((r.t || 0) > newest) newest = r.t;
+        });
+      });
+    });
+    if (!items.length) return;
+    items.sort(function (x, y) { return ev.cars.indexOf(x.c) - ev.cars.indexOf(y.c) || (x.r.t || 0) - (y.r.t || 0); });
+    var p = String(ev.date || '').split('-');
+    groups.push({ ev: ev, items: items, when: p.length === 3 ? new Date(p[0], p[1] - 1, p[2]).getTime() : newest });
+    total += items.length;
+  });
+  groups.sort(function (a, b) { return b.when - a.when; });
+  var shown = 0, html = '';
+  groups.forEach(function (g) {
+    if (shown >= histLimit) return;
+    var ev = g.ev, multi = ev.cars.length > 1, bits = [];
+    if (ev.track) bits.push(esc(ev.track));
+    if (ev.date) bits.push(esc(fmtDate(ev.date)));
+    if (seriesName(ev)) bits.push(esc(seriesName(ev)));
+    html += '<div class="hhead"><strong>' + esc(ev.name) + '</strong><span class="meta">' + bits.join(' · ') + '</span></div>';
+    g.items.forEach(function (x) {
+      if (shown >= histLimit) return;
+      shown++;
+      html += '<div class="set ' + x.st.type + ' hrun"><div class="rdtop"><strong>' + esc(x.r.session) + ' · Run ' + x.no + ' · Set ' + esc(x.st.name) + ' (' + x.st.type + ')' +
+        (multi ? ' · ' + esc(x.c.name) : '') + (x.r.laps ? ' · ' + x.r.laps + (x.r.laps === 1 ? ' lap' : ' laps') : '') + '</strong>' +
+        '<button class="small send" data-ev="' + ev.id + '" data-car="' + x.c.id + '">Open event</button></div>' + runTable(x.r) + envHtml(x.r) + '</div>';
+    });
+  });
+  if (shown < total) html += '<button class="wide" id="hMore">Show more runs</button>';
+  $('hList').innerHTML = html || '<div class="empty">' + (store.events.some(function (ev) { return ev.cars.some(function (c) { return c.sets.some(function (s) { return s.runs.length; }); }); })
+    ? 'No finished runs match these filters.' : 'No runs saved yet. Finished runs from every event will show up here.') + '</div>';
+  var note = total ? total + (total === 1 ? ' run' : ' runs') + ' in ' + groups.length + (groups.length === 1 ? ' event' : ' events') + (shown < total ? ', showing the first ' + shown : '') + '.' : '';
+  var hint = trackNames().length ? '' : 'No tracks entered yet. Add a track to each event (Tire sets tab) to compare tracks here.';
+  $('hCount').textContent = note + (note && hint ? ' ' : '') + hint;
 }
 
 function arm(key) {
@@ -967,6 +1174,26 @@ $('evDate').onchange = function () { state.date = $('evDate').value; save(); ren
 
 $('evNoDate').onclick = function () { state.date = ''; save(); render(); };
 
+$('evTrack').onchange = function () { state.track = normTrack($('evTrack').value); save(); render(); };
+
+function histChanged() { histLimit = 40; renderHistList(); }
+['hTrack', 'hType'].forEach(function (id) { $(id).onchange = histChanged; });
+['hAmbMin', 'hAmbMax', 'hTrkMin', 'hTrkMax'].forEach(function (id) { $(id).oninput = histChanged; });
+$('hClear').onclick = function () {
+  $('hTrack').selectedIndex = 0; $('hType').selectedIndex = 0;
+  ['hAmbMin', 'hAmbMax', 'hTrkMin', 'hTrkMax'].forEach(function (id) { $(id).value = ''; });
+  histChanged();
+};
+$('hList').onclick = function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'hMore') { histLimit += 40; renderHistList(); return; }
+  var ev = store.events.filter(function (x) { return x.id === b.dataset.ev; })[0]; if (!ev) return;
+  state = ev;
+  if (ev.cars.some(function (c) { return c.id === b.dataset.car; })) ev.carId = b.dataset.car;
+  tab = 'data'; switched(); closeSerForm(); save(); render();
+  window.scrollTo(0, 0);
+};
+
 $('evDel').onclick = function () {
   if (pending !== 'ev') { arm('ev'); return; }
   store.events = store.events.filter(function (ev) { return ev.id !== state.id; });
@@ -1072,6 +1299,259 @@ $('shCopy').onclick = function () {
     navigator.clipboard.writeText(t.value).then(ok, function () { try { document.execCommand('copy'); ok(); } catch (e) {} });
   } else { try { document.execCommand('copy'); ok(); } catch (e) {} }
 };
+
+// ---- Backup file and bringing data in from another device (V1.3) ----
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function today() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function bkNote(text, ok) { $('bkMsg').className = 'msg' + (ok ? ' ok' : ''); $('bkMsg').textContent = text; }
+function downloadFile(name, text) {
+  var url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  var a = document.createElement('a');
+  a.href = url; a.download = name; a.style.display = 'none';
+  document.body.appendChild(a); a.click();
+  setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1500);
+}
+$('bkSave').onclick = function () {
+  var name = 'tire-data-' + today() + '.json';
+  var text = JSON.stringify({ app: 'tire-data-tracking', version: '1.3', exported: new Date().toISOString(), store: { events: store.events, series: store.series, gone: store.gone } });
+  function done(msg) { store.backup = Date.now(); save(); render(); bkNote(msg, true); }
+  function toDownloads() { downloadFile(name, text); done('Saved ' + name + ' to this device’s downloads.'); }
+  var file = null;
+  try { file = new File([text], name, { type: 'application/json' }); } catch (e) {}
+  if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+    navigator.share({ files: [file], title: 'Tire Data Tracking backup' }).then(
+      function () { done('Saved ' + name + '. Keep it somewhere safe, or open it on your other device with Bring in data.'); },
+      function (err) { if (!err || err.name !== 'AbortError') toDownloads(); }
+    );
+  } else toDownloads();
+};
+$('bkLoad').onclick = function () { $('bkFile').click(); };
+$('bkFile').onchange = function () {
+  var inp = this, f = inp.files && inp.files[0];
+  if (!f) return;
+  if (f.size > 8 * 1024 * 1024) { inp.value = ''; bkNote('That file is too big to be a Tire Data Tracking file.', false); return; }
+  var rd = new FileReader();
+  rd.onload = function () { inp.value = ''; bringIn(String(rd.result)); };
+  rd.onerror = function () { inp.value = ''; bkNote('Could not read that file.', false); };
+  rd.readAsText(f);
+};
+
+function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+function cStr(v, max) { return typeof v === 'string' ? v.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max) : ''; }
+function cNum(v) { return typeof v === 'number' && isFinite(v) && Math.abs(v) < 1e7 ? v : null; }
+function cId(v) { return typeof v === 'string' && /^[a-z0-9]{1,12}$/.test(v) ? v : null; }
+// times are milliseconds since 1970, far bigger than any reading
+function cTime(v) { return typeof v === 'number' && isFinite(v) && v > 0 && v < 1e14 ? v : 0; }
+function cU(v) { return cTime(v); }
+function cLim(v) { return typeof v === 'number' && v >= 1 && v <= 99 && Math.floor(v) === v ? v : null; }
+function cList(v, max, n) {
+  var out = [];
+  if (Array.isArray(v)) v.slice(0, 60).forEach(function (s) { s = cStr(s, max).replace(/\s+/g, ' '); if (s && out.indexOf(s) < 0) out.push(s); });
+  return out.slice(0, n);
+}
+function cArr(v, max, fn) {
+  var out = [], ids = Object.create(null);
+  if (Array.isArray(v)) v.slice(0, max).forEach(function (x) { var c = fn(x); if (c && !ids[c.id]) { ids[c.id] = true; out.push(c); } });
+  return out;
+}
+function cVals(src, keys) {
+  var o = {}, got = false;
+  if (!src || typeof src !== 'object') return null;
+  keys.forEach(function (k) {
+    var v = src[k];
+    if (cNum(v) !== null) { o[k] = v; got = true; }
+    else if ((k === 'ps' || k === 'pf') && typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v)) { o[k] = v; got = true; }
+  });
+  return got ? o : null;
+}
+function cCorners(src, keys) {
+  var o = {};
+  if (src && typeof src === 'object') CORNERS.forEach(function (cn) { var q = cVals(src[cn], keys); if (q) o[cn] = q; });
+  return o;
+}
+function cEnv(e, deep) {
+  var o = {};
+  if (!e || typeof e !== 'object') return o;
+  ['amb', 'track'].forEach(function (k) { if (cNum(e[k]) !== null) o[k] = e[k]; });
+  if (deep) ['hot', 'cold'].forEach(function (k) { var s = cEnv(e[k], false); if (Object.keys(s).length) o[k] = s; });
+  return o;
+}
+// Everything that comes from a file is rebuilt from scratch here, keeping only fields the app knows, so a damaged or odd file cannot break the app
+function cRun(x) {
+  if (!x || typeof x !== 'object' || !cId(x.id)) return null;
+  var r = { id: x.id, session: cStr(x.session, 40) || 'Session', laps: cNum(x.laps), t: cTime(x.t), c: cCorners(x.c, KEYS), env: cEnv(x.env, true), u: cU(x.u) };
+  if (x.done === false) r.done = false; else if (x.done === true) r.done = true;
+  return r;
+}
+function cSet(x) {
+  if (!x || typeof x !== 'object' || !cId(x.id)) return null;
+  var s = { id: x.id, name: cStr(x.name, 24) || 'Set', type: x.type === 'Wet' ? 'Wet' : 'Dry', runs: cArr(x.runs, 300, cRun), u: cU(x.u) };
+  var p = cNum(x.prior); if (p !== null && p > 0) s.prior = Math.round(p);
+  var d = cCorners(x.duro, ['hi', 'hm', 'ho']); if (Object.keys(d).length) s.duro = d;
+  return s;
+}
+function cCar(x) {
+  if (!x || typeof x !== 'object' || !cId(x.id)) return null;
+  return { id: x.id, name: cStr(x.name, 30) || 'Car', bronze: x.bronze === true, sets: cArr(x.sets, 60, cSet), u: cU(x.u) };
+}
+function cSnap(x) {
+  if (!x || typeof x !== 'object' || typeof x.key !== 'string' || !/^c_[a-z0-9]{1,12}$/.test(x.key)) return null;
+  var ses = cList(x.sessions, 30, 12);
+  return { key: x.key, name: cStr(x.name, 60) || 'Series', dry: cLim(x.dry), wet: cLim(x.wet), sessions: ses.length ? ses : null };
+}
+function cSeries(x) {
+  if (!x || typeof x !== 'object' || !cId(x.id)) return null;
+  var ses = cList(x.sessions, 30, 12);
+  return { id: x.id, name: cStr(x.name, 60) || 'Series', dry: cLim(x.dry), wet: cLim(x.wet), sessions: ses.length ? ses : null, u: cU(x.u) };
+}
+function cEvent(x) {
+  if (!x || typeof x !== 'object' || !cId(x.id)) return null;
+  var key = typeof x.event === 'string' && (own(LIMITS, x.event) || /^c_[a-z0-9]{1,12}$/.test(x.event)) ? x.event : 'standard';
+  var e = {
+    id: x.id, name: cStr(x.name, 60) || 'Untitled event', event: key,
+    date: typeof x.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.date) ? x.date : '',
+    track: cStr(x.track, 60).replace(/\s+/g, ' '), cars: cArr(x.cars, 12, cCar), u: cU(x.u)
+  };
+  var ss = cList(x.sessions, 40, 30); if (Array.isArray(x.sessions) && ss.length) e.sessions = ss;
+  var sn = cSnap(x.snap); if (sn) e.snap = sn;
+  return e;
+}
+function cStore(s) {
+  var out = { events: cArr(s.events, 2000, cEvent), series: cArr(s.series, 200, cSeries), gone: {} };
+  if (s.gone && typeof s.gone === 'object' && !Array.isArray(s.gone)) {
+    Object.keys(s.gone).slice(0, 20000).forEach(function (k) { var t = cTime(s.gone[k]); if (cId(k) && t > 0) out.gone[k] = t; });
+  }
+  return out;
+}
+
+// Gives later duplicates a "(2)" so two things added separately on two devices with the same name can still be told apart
+function uniqueNames(list, taken) {
+  var seen = Object.create(null);
+  (taken || []).forEach(function (n) { seen[n.toLowerCase()] = true; });
+  list.forEach(function (x) {
+    var base = x.name, n = 2;
+    while (seen[x.name.toLowerCase()]) { x.name = base + ' (' + n + ')'; n++; }
+    seen[x.name.toLowerCase()] = true;
+  });
+}
+function isBlankEvent(ev) {
+  return ev.cars.length === 1 && !ev.cars[0].sets.length && !ev.date && !ev.track && /^Event \d+$/.test(ev.name);
+}
+
+// Merges the cleaned file `inc` into W (a working copy of the store). Never replaces what is local: items are matched by id,
+// the one changed most recently wins, new items are added, and an item deleted after its last change stays deleted.
+function mergeIn(W, inc) {
+  var C = { events: 0, runs: 0, other: 0, upd: 0, del: 0 };
+  var G = Object.create(null);
+  Object.keys(W.gone).forEach(function (k) { G[k] = W.gone[k]; });
+  Object.keys(inc.gone).forEach(function (k) { if (!(G[k] >= inc.gone[k])) G[k] = inc.gone[k]; });
+  function dead(id, u) { return G[id] > (u || 0); }
+  function live(x) { return !dead(x.id, x.u); }
+  function mergeList(loc, incs, o) {
+    var out = [], left = Object.create(null);
+    incs.forEach(function (x) { left[x.id] = x; });
+    loc.forEach(function (l) {
+      var x = left[l.id];
+      if (x) delete left[l.id];
+      if (dead(l.id, Math.max(l.u || 0, x ? x.u || 0 : 0))) { C.del++; return; }
+      if (x && (x.u || 0) > (l.u || 0)) { o.take(l, x); C.upd++; }
+      if (x && o.kids) o.kids(l, x);
+      out.push(l);
+    });
+    incs.forEach(function (x) {
+      if (left[x.id] !== x || dead(x.id, x.u)) return;
+      if (o.fresh) o.fresh(x);
+      out.push(x);
+      o.count();
+    });
+    return out;
+  }
+  var runOps = {
+    take: function (l, x) { Object.keys(l).forEach(function (k) { delete l[k]; }); Object.keys(x).forEach(function (k) { l[k] = x[k]; }); },
+    count: function () { C.runs++; }
+  };
+  var setOps = {
+    take: function (l, x) { l.name = x.name; l.type = x.type; l.prior = x.prior || 0; if (x.duro) l.duro = x.duro; else delete l.duro; l.u = x.u; },
+    kids: function (l, x) { l.runs = mergeList(l.runs, x.runs, runOps); },
+    fresh: function (x) { x.runs = x.runs.filter(live); C.runs += x.runs.length; },
+    count: function () { C.other++; }
+  };
+  var carOps = {
+    take: function (l, x) { l.name = x.name; l.bronze = x.bronze; l.u = x.u; },
+    kids: function (l, x) { l.sets = mergeList(l.sets, x.sets, setOps); },
+    fresh: function (x) { x.sets = x.sets.filter(live); x.sets.forEach(setOps.fresh); },
+    count: function () { C.other++; }
+  };
+  var evOps = {
+    take: function (l, x) {
+      l.name = x.name; l.event = x.event; l.date = x.date; l.track = x.track; l.u = x.u;
+      if (x.sessions) l.sessions = x.sessions; else delete l.sessions;
+      if (x.snap) l.snap = x.snap; else delete l.snap;
+    },
+    kids: function (l, x) { l.cars = mergeList(l.cars, x.cars, carOps); },
+    fresh: function (x) { x.cars = x.cars.filter(live); x.cars.forEach(carOps.fresh); },
+    count: function () { C.events++; }
+  };
+  var serOps = {
+    take: function (l, x) { l.name = x.name; l.dry = x.dry; l.wet = x.wet; l.sessions = x.sessions; l.u = x.u; },
+    count: function () { C.other++; }
+  };
+  var wasBlank = Object.create(null);
+  W.events.forEach(function (ev) { if (isBlankEvent(ev)) wasBlank[ev.id] = true; });
+  W.series = mergeList(W.series, inc.series, serOps);
+  W.events = mergeList(W.events, inc.events, evOps);
+  // A brand new device starts with an empty "Event 1"; once real events arrive it is just clutter
+  if (C.events) W.events = W.events.filter(function (ev) { return !(wasBlank[ev.id] && isBlankEvent(ev)); });
+  if (!W.events.length) W.events.push(newEvent('Event 1'));
+  uniqueNames(W.series, BUILTIN.map(function (b) { return b[1]; }));
+  W.events.forEach(function (ev) {
+    if (!ev.cars.length) ev.cars.push(newCar('Car 1'));
+    if (!ev.cars.some(function (c) { return c.id === ev.carId; })) ev.carId = ev.cars[0].id;
+    fixSessions(ev);
+    var known = own(LIMITS, ev.event) || (isCustom(ev.event) && ((ev.snap && ev.snap.key === ev.event) || W.series.some(function (x) { return customKey(x.id) === ev.event; })));
+    if (!known) { ev.event = 'standard'; delete ev.snap; }
+    uniqueNames(ev.cars);
+    ev.cars.forEach(function (c) { uniqueNames(c.sets); });
+  });
+  // Markers only matter for things that are gone, so drop the ones for anything that is alive again
+  var present = Object.create(null);
+  eachRec(function (r) { present[r.id] = true; }, W);
+  W.gone = {};
+  Object.keys(G).forEach(function (k) { if (!present[k]) W.gone[k] = G[k]; });
+  return C;
+}
+function bringMsg(C) {
+  var p = [];
+  if (C.events) p.push(C.events + (C.events === 1 ? ' new event' : ' new events'));
+  if (C.runs) p.push(C.runs + (C.runs === 1 ? ' new run' : ' new runs'));
+  if (C.other) p.push(C.other + (C.other === 1 ? ' other new item' : ' other new items'));
+  if (C.upd) p.push(C.upd + (C.upd === 1 ? ' item updated' : ' items updated'));
+  if (C.del) p.push(C.del + (C.del === 1 ? ' item removed' : ' items removed'));
+  return p.length ? 'Brought in: ' + p.join(', ') + '.' : 'Nothing new. This device already has everything in that file.';
+}
+function bringIn(text) {
+  var d = null, W, C;
+  try { d = JSON.parse(text); } catch (e) {}
+  if (!d || typeof d !== 'object' || d.app !== 'tire-data-tracking' || !d.store || typeof d.store !== 'object' || !Array.isArray(d.store.events)) {
+    bkNote('That is not a Tire Data Tracking file. Pick a file made with Save all my data.', false); return;
+  }
+  try {
+    // Work on a copy so that if anything goes wrong, nothing on this device has changed
+    W = JSON.parse(JSON.stringify({ events: store.events, series: store.series, gone: store.gone }));
+    C = mergeIn(W, cStore(d.store));
+  } catch (e) { bkNote('Could not bring that file in. Nothing on this device was changed.', false); return; }
+  store.events = W.events; store.series = W.series; store.gone = W.gone;
+  state = store.events.filter(function (ev) { return ev.id === state.id; })[0] || store.events[0];
+  switched(); closeSerForm(); resetSig(); save(); render();
+  bkNote(bringMsg(C), true);
+}
+
+// Reminder to install the app, shown only in a browser tab on a phone or tablet
+var a2hsOff = false;
+function isInstalled() { return window.navigator.standalone === true || !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); }
+function isTouchDevice() { return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)); }
+function renderA2hs() { $('a2hs').style.display = !a2hsOff && isTouchDevice() && !isInstalled() ? '' : 'none'; }
+$('a2hsX').onclick = function () { a2hsOff = true; renderA2hs(); };
 
 $('splash').onclick = function () { this.style.display = 'none'; };
 
