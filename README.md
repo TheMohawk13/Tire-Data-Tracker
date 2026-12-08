@@ -1,6 +1,8 @@
 # Tire Data Tracking
 
-https://github.com/TheMohawk13/Tire-Data-Tracker
+**Open the app:** https://themohawk13.github.io/Tire-Data-Tracker/
+
+Code on GitHub: https://github.com/TheMohawk13/Tire-Data-Tracker
 
 Currently on V1.2 Beta
 
@@ -12,7 +14,7 @@ This is a separate project from Tire Set Tracker. It has its own repository, its
 
 ## Put it on your phone
 
-1. Open the link in Safari (iPhone) or Chrome (Android) and let it finish loading.
+1. Open https://themohawk13.github.io/Tire-Data-Tracker/ in Safari (iPhone) or Chrome (Android) and let it finish loading. (The github.com address only shows the code. It does not run the app.)
 2. iPhone: tap **Share**, then **Add to Home Screen**. Android: browser menu, then **Install app** or **Add to Home Screen**.
 
 The icon has a blue accent so you can tell it apart from Tire Set Tracker.
