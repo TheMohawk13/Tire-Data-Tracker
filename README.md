@@ -4,7 +4,7 @@
 
 Code on GitHub: https://github.com/TheMohawk13/Tire-Data-Tracker
 
-Currently on V1.3 Beta
+Currently on V1.4 Beta
 
 Everything the Tire Set Tracker does (dry and wet allocation, sessions, laps, saved events), plus a **Runs** tab for recording each run's pressures and temperatures, a garage prep section for durometer readings on each tire set, buttons to send a run or a whole session to the engineer, a **History** tab for looking back at past events, and a backup file for keeping your data safe or moving it to another device.
 
@@ -37,7 +37,14 @@ The icon has a blue accent so you can tell it apart from Tire Set Tracker.
 2. **Bring in.** When the car comes in, tap **Bring in** on that run and enter the laps, the hot pressures and the tire temperatures (inside, middle, outer) for all four tires, plus the **Ambient temp** and **Track temp** if you didn't already enter them at Send out (a value entered here replaces one entered at Send out). Fill in only what you measured. Tap **Save run**.
 3. The pressure you set after the engineers' changes goes in as the cold pressure of the next run. When you pick a tire set, the screen shows the last hot pressures recorded on it for reference.
 
-Finished runs are listed under their session as a table with the four tires in columns, including the pressure change and the inside minus outer temperature difference. Under the table, the run's ambient and track temperatures show if you entered them.
+Finished runs are listed under their session as a table with the four tires in columns, including the pressure change and the inside minus outer temperature difference. Under the table, the run's ambient temp, humidity and track temp show if they were entered.
+
+**Weather fills in ambient temp and humidity for you.** The **Runs** tab (at Send out, and again at Bring in) has **Ambient temp**, **Track temp** and **Humidity %** boxes. When you open the tab, the app asks the phone where it is and gets the newest reading from the nearest National Weather Service station, then puts the temperature and humidity in the boxes. The note under the boxes says which station it came from, how far away it is and how old the reading is. Track temp is always yours to type in.
+
+- It needs a signal at the track, and the phone asks once for permission to use your location. Without either, type the numbers in as before.
+- It covers US locations only. The station can be miles from the track, so the numbers can be a few degrees off from what you feel there.
+- Numbers you type are never replaced. Tap **Get weather** to replace both boxes with a fresh reading.
+- The temperature is filled in as °F (the service reports °C and the app converts it). The app has no unit settings, so if your team works in °C, type your own number.
 
 **No units.** The app has no unit labels or unit settings. Type your numbers in whatever your team uses (psi, kPa or bar, °F or °C). Nothing is converted, so what you type is what the engineer sees.
 
@@ -67,6 +74,15 @@ LF 188/182/174 (in-out +14)
 **Durometer (garage prep)** is recorded once per tire set, not per run. On the Tire sets tab, scroll to **Durometer (garage prep)**, choose the set, and enter the inside, middle and outer readings for LF, RF, LR and RR as you prep the tires before first use. Saving again for the same set replaces the earlier readings. The readings show on that set's card.
 
 **Edit sessions.** Under **Start a run**, open **Edit sessions** to add sessions (for example "Practice 5" or "Race 2") or remove ones you don't need. A session that already has runs can't be removed. New events start with a default list that depends on the series (the built-in ones, or the sessions you saved with your own series), and you can change it.
+
+## Export this event to a spreadsheet
+
+At the bottom of the **Runs** tab, **Export this event** makes a spreadsheet of every finished run in the event. There is one block per tire set: the set name, its total laps (including laps from a previous event) and the sessions it was used in, then each run laid out like the tables in the app, with LF, RF, LR and RR in columns. Anything left blank is left out (rows with no readings, Change or In - out when a tire is missing a number, runs and sets with nothing logged). With more than one car, each car's sets are kept together and the car is named.
+
+- **Share spreadsheet file** makes a CSV file (tire-data-EVENT-DATE.csv). On a phone the share sheet opens, so you can send it by email or message, or save it to Files. Where the share sheet is not available the file goes to your downloads. Google Sheets and Excel both open it.
+- **Copy for Google Sheets** copies the same thing as text. Open a sheet, tap a cell and paste.
+
+A CSV file has no colors or formatting, so the blocks are separated by blank rows. It reads well but is harder to sort and filter than a flat table. History is the place for comparing across events.
 
 ## History: looking back at past events
 

@@ -167,7 +167,7 @@ button.send{border-color:var(--accent);font-weight:600}
 <div class="sp-title num">Tire Data Tracking</div>
 <div class="sp-by">created by</div>
 <div class="sp-co num">Ryne Hoover Transportation⁣⁢⁤⁢⁤⁢⁤⁢⁢⁢⁤⁢⁢⁢⁤⁢⁢⁢⁤⁢⁤⁢⁤⁢⁢⁢⁢⁤⁢⁤⁤⁢⁤⁢⁢⁤⁤⁢⁤⁤⁤⁢⁢⁤⁤⁢⁤⁤⁢⁢⁤⁤⁢⁢⁤⁢⁤⁢⁤⁤⁢⁢⁤⁢⁤⁢⁢⁤⁤⁢⁤⁤⁢⁢⁢⁤⁤⁢⁤⁤⁢⁢⁢⁤⁤⁤⁢⁢⁤⁢⁢⁤⁤⁢⁢⁢⁤⁢⁤⁤⁢⁢⁢⁤⁢⁢⁢⁤⁤⁢⁢⁤⁤⁢⁤⁤⁢⁢⁢⁤⁢⁢⁢⁤⁤⁢⁤⁤⁤⁢⁤⁤⁢⁢⁢⁢⁤⁢⁤⁤⁢⁢⁢⁤⁤⁢⁤⁤⁢⁢⁢⁤⁤⁢⁤⁤⁢⁢⁤⁢⁢⁣</div>
-<div class="beta">V1.3 Beta. Please Do Not Share</div>
+<div class="beta">V1.4 Beta. Please Do Not Share</div>
 </div>
 <main>
 <h1>Tire data tracking</h1>
@@ -292,6 +292,13 @@ button.send{border-color:var(--accent);font-weight:600}
 </section>
 <div id="openRuns"></div>
 <div id="readings"></div>
+<section id="exportBox" style="display:none">
+<h2>Export this event</h2>
+<p class="meta" style="margin:0 0 10px">Makes a spreadsheet of every finished run in this event, one block per tire set, laid out like the tables above. Anything left blank is left out.</p>
+<button class="primary" id="csvShare">Share spreadsheet file</button>
+<button class="wide" id="csvCopy">Copy for Google Sheets</button>
+<p class="msg" id="csvMsg" role="status"></p>
+</section>
 </div>
 
 <div id="tabHist" style="display:none">
@@ -316,7 +323,7 @@ button.send{border-color:var(--accent);font-weight:600}
 <span>Saved on this device only, so people you share the link with start fresh and can’t see your data. Clearing your browser data erases it.</span>
 <button class="small warn" id="reset">Clear this event</button>
 </footer>
-<p class="beta">V1.3 Beta. Please Do Not Share</p>
+<p class="beta">V1.4 Beta. Please Do Not Share</p>
 </main>
 
 <div class="sb" id="shareBox" role="dialog" aria-label="Send readings">
@@ -508,7 +515,8 @@ function renderCars() {
   $('carDel').textContent = pending === 'car' ? 'Tap again to delete' : 'Delete car';
 }
 
-function render() {
+function render() { renderMain(); wxAfterRender(); }
+function renderMain() {
   car = curCar();
   numberRuns();
   renderSeries();
@@ -669,16 +677,20 @@ function lineFor(label, r, key, fmt) {
   return parts.length ? label + ': ' + parts.join(' · ') : '';
 }
 
-// Optional ambient and track temperature, one value per run (r.env = {amb, track}); can be entered at send out or bring in
+// Optional ambient temp, humidity and track temp, one value per run (r.env = {amb, hum, track}); can be entered at send out or bring in
 function envBoxes(pre, top) {
   return '<div class="row" style="margin-top:' + top + 'px"><div><label for="' + pre + 'amb">Ambient temp</label><input id="' + pre + 'amb" type="number" inputmode="decimal" step="any" placeholder="optional"></div>' +
-    '<div><label for="' + pre + 'trk">Track temp</label><input id="' + pre + 'trk" type="number" inputmode="decimal" step="any" placeholder="optional"></div></div>';
+    '<div><label for="' + pre + 'trk">Track temp</label><input id="' + pre + 'trk" type="number" inputmode="decimal" step="any" placeholder="optional"></div></div>' +
+    '<div class="row" style="margin-bottom:0"><div><label for="' + pre + 'hum">Humidity %</label><input id="' + pre + 'hum" type="number" inputmode="decimal" step="any" min="0" max="100" placeholder="optional"></div>' +
+    '<div style="align-self:end"><button type="button" style="width:100%;padding:0 6px" data-wx="' + pre + '">Get weather</button></div></div>' +
+    '<div class="meta" id="' + pre + 'wx" role="status" style="margin-top:6px"></div>';
 }
-function readEnv(a, t) {
-  var o = {}, av = num(a), tv = num(t);
+function readEnv(a, t, h) {
+  var o = {}, av = num(a), tv = num(t), hv = h ? num(h) : null;
   if (av !== null) o.amb = av;
+  if (hv !== null && hv >= 0 && hv <= 100) o.hum = hv;
   if (tv !== null) o.track = tv;
-  return av !== null || tv !== null ? o : null;
+  return Object.keys(o).length ? o : null;
 }
 function envVal(r, key) {
   var e = r.env || {};
@@ -687,12 +699,12 @@ function envVal(r, key) {
   if (e.cold && has(e.cold[key])) return e.cold[key];
   return null;
 }
-function envLine(r, label, key) {
+function envLine(r, label, key, unit) {
   var v = envVal(r, key);
-  return v === null ? '' : label + ': ' + v;
+  return v === null ? '' : label + ': ' + v + (unit || '');
 }
 function envHtml(r) {
-  return [envLine(r, 'Ambient temp', 'amb'), envLine(r, 'Track temp', 'track')].filter(Boolean).map(function (l) {
+  return [envLine(r, 'Ambient temp', 'amb'), envLine(r, 'Humidity', 'hum', '%'), envLine(r, 'Track temp', 'track')].filter(Boolean).map(function (l) {
     return '<div class="meta">' + esc(l) + '</div>';
   }).join('');
 }
@@ -708,6 +720,7 @@ function runLines(st, r, head) {
   });
   if (ch.length) L.push('Pressure change: ' + ch.join(' · '));
   L.push(envLine(r, 'Ambient temp', 'amb'));
+  L.push(envLine(r, 'Humidity', 'hum', '%'));
   L.push(envLine(r, 'Track temp', 'track'));
   var tl = CORNERS.filter(function (cn) { return c[cn] && (has(c[cn].ti) || has(c[cn].tm) || has(c[cn].to)); }).map(function (cn) {
     var t = c[cn], sp = has(t.ti) && has(t.to) ? Math.round((t.ti - t.to) * 10) / 10 : null;
@@ -895,6 +908,7 @@ function renderData() {
     return '<section><div class="rdtop" style="margin-bottom:8px"><h2 style="margin:0">' + esc(ses) + '</h2><button class="small send" data-act="sendses" data-i="' + names.indexOf(ses) + '">Send session report</button></div><ul class="list">' + rs.map(function (x) { return runHtml(x.st, x.r); }).join('') + '</ul></section>';
   }).join('');
   $('readings').innerHTML = html || '<div class="empty">Completed runs will show up here, grouped by session.</div>';
+  $('exportBox').style.display = hasFinished() ? '' : 'none';
 }
 
 function fmtDate(d) {
@@ -1203,7 +1217,7 @@ $('evDel').onclick = function () {
 
 document.querySelector('.tabs').onclick = function (e) {
   var b = e.target.closest('button'); if (!b) return;
-  tab = b.dataset.tab; pending = null; render();
+  tab = b.dataset.tab; pending = null; if (tab === 'data') wxWant = true; render();
 };
 
 $('dSet').onchange = renderData;
@@ -1225,10 +1239,11 @@ $('startRun').onclick = function () {
   if (!st) { $('readMsg').textContent = 'Add a tire set first, on the Tire sets tab.'; return; }
   if (!$('dSes').value) { $('readMsg').textContent = 'Add a session first (Edit sessions).'; return; }
   $('readMsg').textContent = '';
-  var env0 = readEnv('s-amb', 's-trk');
+  var env0 = readEnv('s-amb', 's-trk', 's-hum');
   st.runs.push({ id: uid(), session: $('dSes').value, laps: null, done: false, t: Date.now(), c: readC('s-') || {}, env: env0 || {} });
   CORNERS.forEach(function (cn) { $('s-' + cn + '-ps').value = ''; });
-  $('s-amb').value = ''; $('s-trk').value = '';
+  $('s-amb').value = ''; $('s-trk').value = ''; $('s-hum').value = '';
+  wx.auto['s-'] = {}; wxWant = true;
   save(); render();
 };
 
@@ -1237,19 +1252,19 @@ $('openRuns').onclick = function (e) {
   var st = car.sets.filter(function (x) { return x.id === b.dataset.set; })[0]; if (!st) return;
   var r = st.runs.filter(function (x) { return x.id === b.dataset.run; })[0]; if (!r) return;
   var act = b.dataset.act;
-  if (act === 'finish') { finishing = r.id; render(); }
+  if (act === 'finish') { finishing = r.id; wx.auto['x-'] = {}; wxWant = true; render(); }
   else if (act === 'cancel') { finishing = null; render(); }
   else if (act === 'drop') {
     if (pending === r.id) { st.runs = st.runs.filter(function (x) { return x.id !== r.id; }); pending = null; save(); render(); }
     else arm(r.id);
   } else if (act === 'save') {
-    var n = parseInt($('x-laps').value, 10), c = readC('x-'), ev = readEnv('x-amb', 'x-trk');
+    var n = parseInt($('x-laps').value, 10), c = readC('x-'), ev = readEnv('x-amb', 'x-trk', 'x-hum');
     if (isNaN(n) && !c && !ev) { $('finMsg').textContent = 'Enter the laps or at least one reading.'; return; }
     if (c) {
       r.c = r.c || {};
       Object.keys(c).forEach(function (cn) { r.c[cn] = Object.assign(r.c[cn] || {}, c[cn]); });
     }
-    if (ev) { r.env = r.env || {}; if (has(ev.amb)) r.env.amb = ev.amb; if (has(ev.track)) r.env.track = ev.track; }
+    if (ev) { r.env = r.env || {}; if (has(ev.amb)) r.env.amb = ev.amb; if (has(ev.hum)) r.env.hum = ev.hum; if (has(ev.track)) r.env.track = ev.track; }
     r.laps = isNaN(n) ? null : n; r.done = true; finishing = null; justSaved = { setId: st.id, runId: r.id }; save(); render();
     $('sentBar').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
@@ -1304,8 +1319,8 @@ $('shCopy').onclick = function () {
 function pad2(n) { return (n < 10 ? '0' : '') + n; }
 function today() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
 function bkNote(text, ok) { $('bkMsg').className = 'msg' + (ok ? ' ok' : ''); $('bkMsg').textContent = text; }
-function downloadFile(name, text) {
-  var url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+function downloadFile(name, text, type) {
+  var url = URL.createObjectURL(new Blob([text], { type: type || 'application/json' }));
   var a = document.createElement('a');
   a.href = url; a.download = name; a.style.display = 'none';
   document.body.appendChild(a); a.click();
@@ -1313,7 +1328,7 @@ function downloadFile(name, text) {
 }
 $('bkSave').onclick = function () {
   var name = 'tire-data-' + today() + '.json';
-  var text = JSON.stringify({ app: 'tire-data-tracking', version: '1.3', exported: new Date().toISOString(), store: { events: store.events, series: store.series, gone: store.gone } });
+  var text = JSON.stringify({ app: 'tire-data-tracking', version: '1.4', exported: new Date().toISOString(), store: { events: store.events, series: store.series, gone: store.gone } });
   function done(msg) { store.backup = Date.now(); save(); render(); bkNote(msg, true); }
   function toDownloads() { downloadFile(name, text); done('Saved ' + name + ' to this device’s downloads.'); }
   var file = null;
@@ -1373,6 +1388,7 @@ function cEnv(e, deep) {
   var o = {};
   if (!e || typeof e !== 'object') return o;
   ['amb', 'track'].forEach(function (k) { if (cNum(e[k]) !== null) o[k] = e[k]; });
+  if (cNum(e.hum) !== null && e.hum >= 0 && e.hum <= 100) o.hum = e.hum;
   if (deep) ['hot', 'cold'].forEach(function (k) { var s = cEnv(e[k], false); if (Object.keys(s).length) o[k] = s; });
   return o;
 }
@@ -1545,6 +1561,243 @@ function bringIn(text) {
   switched(); closeSerForm(); resetSig(); save(); render();
   bkNote(bringMsg(C), true);
 }
+
+// ---- Weather for ambient temp and humidity (V1.4) ----
+// Asks the phone for its location, then asks the US National Weather Service (no key, free to use) for the newest reading
+// at the nearest station. Only the numbers that land in the boxes are kept, and they can always be typed over.
+var wx = { data: null, at: 0, busy: false, waiting: [], denied: false, err: '', failAt: 0, auto: {} };
+var wxWant = false;
+var WX_FRESH = 15 * 60 * 1000;
+
+function wxJson(url) {
+  return fetch(url).then(function (res) {
+    if (!res.ok) { var e = new Error('http'); e.status = res.status; throw e; }
+    return res.json();
+  });
+}
+function wxMiles(lat1, lon1, lat2, lon2) {
+  var rad = Math.PI / 180, dLat = (lat2 - lat1) * rad, dLon = (lon2 - lon1) * rad;
+  var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return 3958.8 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+// Relative humidity from air temperature and dew point (both in C), for stations that report only the dew point
+function wxRh(tC, dC) {
+  var k = function (t) { return Math.exp(17.625 * t / (243.04 + t)); };
+  return Math.max(0, Math.min(100, 100 * k(dC) / k(tC)));
+}
+// One station's newest reading, or null when it has no usable temperature from the last 3 hours
+function wxRead(st, lat, lon) {
+  var id = st && st.properties && String(st.properties.stationIdentifier || '');
+  if (!id || !/^[A-Za-z0-9]{3,8}$/.test(id)) return Promise.resolve(null);
+  var g = st.geometry && st.geometry.coordinates;
+  return wxJson('https://api.weather.gov/stations/' + id + '/observations/latest').then(function (o) {
+    var p = o && o.properties, t = p && p.temperature, ts = p ? Date.parse(p.timestamp) : NaN;
+    if (!t || typeof t.value !== 'number' || t.unitCode !== 'wmoUnit:degC' || !ts || Date.now() - ts > 3 * 3600 * 1000) return null;
+    var rh = p.relativeHumidity && typeof p.relativeHumidity.value === 'number' ? p.relativeHumidity.value : null;
+    if (rh === null && p.dewpoint && typeof p.dewpoint.value === 'number' && p.dewpoint.unitCode === 'wmoUnit:degC') rh = wxRh(t.value, p.dewpoint.value);
+    return {
+      amb: Math.round(t.value * 9 / 5 + 32), hum: rh === null ? null : Math.round(rh), station: id, ts: ts,
+      mi: g && g.length === 2 ? Math.round(wxMiles(lat, lon, g[1], g[0])) : null
+    };
+  }, function () { return null; });
+}
+function wxLookup(lat, lon, end) {
+  wxJson('https://api.weather.gov/points/' + lat.toFixed(4) + ',' + lon.toFixed(4)).then(function (pt) {
+    var u = pt && pt.properties && pt.properties.observationStations;
+    if (typeof u !== 'string' || u.indexOf('https://api.weather.gov/') !== 0) throw new Error('shape');
+    return wxJson(u);
+  }).then(function (list) {
+    var feats = (list && Array.isArray(list.features) ? list.features : []).slice(0, 4), i = 0;
+    function next() {
+      if (i >= feats.length) return Promise.resolve(null);
+      return wxRead(feats[i++], lat, lon).then(function (d) { return d || next(); });
+    }
+    return next();
+  }).then(function (d) {
+    if (d) end({ ok: true, data: d });
+    else end({ ok: false, err: 'No recent reading from the weather stations near here. Type the numbers in.' });
+  }).catch(function (e) {
+    if (e && e.status === 404) end({ ok: false, err: 'The weather service only covers the US, so type the numbers in.' });
+    else if (e && (e.message === 'http' || e.message === 'shape')) end({ ok: false, err: 'The weather service did not answer. Tap Get weather to try again, or type the numbers in.' });
+    else end({ ok: false, err: 'Could not reach the weather service (no signal?). Type the numbers in.' });
+  });
+}
+function wxFetch(done) {
+  var over = false;
+  function end(r) { if (over) return; over = true; clearTimeout(timer); done(r); }
+  var timer = setTimeout(function () { end({ ok: false, err: 'The weather lookup took too long. Tap Get weather to try again, or type the numbers in.' }); }, 25000);
+  if (navigator.onLine === false) { end({ ok: false, err: 'No signal, so type the weather in.' }); return; }
+  if (!navigator.geolocation) { end({ ok: false, err: 'This device will not share its location, so type the weather in.' }); return; }
+  navigator.geolocation.getCurrentPosition(function (p) {
+    wxLookup(p.coords.latitude, p.coords.longitude, end);
+  }, function (e) {
+    if (e && e.code === 1) end({ ok: false, denied: true, err: 'Location is turned off for this app, so type the weather in. Turn it on in your phone’s settings, then tap Get weather.' });
+    else end({ ok: false, err: 'Could not find where you are, so type the weather in.' });
+  }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+}
+function getWx(cb, force) {
+  var now = Date.now();
+  if (!force) {
+    if (wx.data && now - wx.at < WX_FRESH) { cb(); return; }
+    if (wx.denied || (wx.failAt && now - wx.failAt < 120000)) { cb(); return; }
+  }
+  wx.waiting.push(cb);
+  if (wx.busy) return;
+  wx.busy = true;
+  wxFetch(function (r) {
+    wx.busy = false;
+    if (r.ok) { wx.data = r.data; wx.at = Date.now(); wx.err = ''; wx.failAt = 0; }
+    else { wx.err = r.err; wx.failAt = Date.now(); if (r.denied) wx.denied = true; }
+    var w = wx.waiting; wx.waiting = [];
+    w.forEach(function (fn) { fn(); });
+  });
+}
+function wxUsable() { return !!wx.data && Date.now() - wx.at < 3 * WX_FRESH; }
+// Fills the boxes of one form. Automatic fills only touch a box that is empty or still holds the number put there last time,
+// so something you typed is never replaced; the Get weather button (force) replaces both numbers.
+function applyWx(pre, force) {
+  var a = $(pre + 'amb'), h = $(pre + 'hum');
+  if (!a || !h || !wxUsable()) return;
+  var d = wx.data, au = wx.auto[pre] || {};
+  function put(el, key, v) {
+    if (v === null || v === undefined) return;
+    if (force || el.value === '' || String(el.value) === String(au[key])) { el.value = String(v); au[key] = v; }
+  }
+  put(a, 'amb', d.amb); put(h, 'hum', d.hum);
+  wx.auto[pre] = au;
+}
+function wxNoteText() {
+  if (wx.busy) return 'Getting the weather…';
+  if (wx.err && !wxUsable()) return wx.err;
+  if (!wxUsable()) return '';
+  var m = Math.max(0, Math.round((Date.now() - wx.data.ts) / 60000));
+  var ago = m < 1 ? 'just now' : (m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago');
+  return 'Weather from ' + wx.data.station + (wx.data.mi !== null ? ', ' + wx.data.mi + ' mi away' : '') + ', ' + ago + '. You can change the numbers.';
+}
+function wxNotes() {
+  var t = wxNoteText();
+  ['s-', 'x-'].forEach(function (pre) { var el = $(pre + 'wx'); if (el) el.textContent = t; });
+}
+function wxForms() {
+  var a = [];
+  if (tab === 'data' && $('s-amb')) a.push('s-');
+  if (finishing && $('x-amb')) a.push('x-');
+  return a;
+}
+function wxAfterRender() {
+  var want = wxWant; wxWant = false;
+  if (want && wxForms().length) {
+    getWx(function () { wxForms().forEach(function (p) { applyWx(p, false); }); wxNotes(); }, false);
+  }
+  wxNotes();
+}
+document.addEventListener('click', function (e) {
+  var b = e.target && e.target.closest ? e.target.closest('button[data-wx]') : null;
+  if (!b) return;
+  var pre = b.getAttribute('data-wx');
+  wx.denied = false; wx.failAt = 0;
+  getWx(function () { applyWx(pre, true); wxNotes(); }, true);
+  wxNotes();
+});
+// Coming back to the app after a while: put fresh weather in the boxes that still hold the old automatic numbers
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'visible') { wxWant = true; wxAfterRender(); }
+});
+
+// ---- Spreadsheet export of a whole event (V1.4) ----
+// One block per tire set: set name, total laps and sessions used, then each run laid out like the tables in the app.
+// Anything left blank is left out: rows with no readings, Change or In - out without both numbers, empty runs and sets.
+function hasFinished() {
+  return allSets().some(function (st) { return st.runs.some(function (r) { return r.done !== false; }); });
+}
+function runHasData(r) {
+  return !!r.laps || (r.c && Object.keys(r.c).length > 0) || envVal(r, 'amb') !== null || envVal(r, 'hum') !== null || envVal(r, 'track') !== null;
+}
+function exportRunRows(r, no) {
+  var c = r.c || {}, head = r.session + ' · Run ' + no;
+  if (r.laps) head += ' · ' + r.laps + (r.laps === 1 ? ' lap' : ' laps');
+  var a = envVal(r, 'amb'), h = envVal(r, 'hum'), k = envVal(r, 'track');
+  if (a !== null) head += ' · Ambient ' + a;
+  if (h !== null) head += ' · Humidity ' + h + '%';
+  if (k !== null) head += ' · Track ' + k;
+  var body = [];
+  DISPLAY.forEach(function (row) {
+    var vals = CORNERS.map(function (cn) { return val(c[cn], row[0]); });
+    if (vals.every(function (v) { return v === null; })) return;
+    var isP = row[0] === 'ps' || row[0] === 'pf' || row[0] === 'dp';
+    body.push([row[1].replace('−', '-')].concat(vals.map(function (v) {
+      return v === null ? '' : (row[0] === 'dp' && v > 0 ? '+' : '') + (isP ? fmtPsi(v) : v);
+    })));
+  });
+  var out = [[head]];
+  if (body.length) { out.push(['', 'LF', 'RF', 'LR', 'RR']); body.forEach(function (b) { out.push(b); }); }
+  return out;
+}
+function exportRows() {
+  var R = [], head = [state.name];
+  if (state.track && trackKey(state.track) !== trackKey(state.name)) head.push(state.track);
+  if (state.date) head.push(fmtDate(state.date));
+  var sn = seriesName(state); if (sn) head.push(sn);
+  R.push([head.join(' · ')]);
+  var nos = runNos(state), order = sess();
+  state.cars.forEach(function (c) {
+    var blocks = [];
+    c.sets.forEach(function (st) {
+      var runs = st.runs.filter(function (r) { return r.done !== false && runHasData(r); });
+      if (!runs.length) return;
+      runs.sort(function (x, y) { return order.indexOf(x.session) - order.indexOf(y.session) || nos[x.id] - nos[y.id]; });
+      var used = [];
+      runs.forEach(function (r) { if (used.indexOf(r.session) < 0) used.push(r.session); });
+      var B = [['Set ' + st.name + ' (' + st.type + ')'], ['Total laps', String(laps(st) + (st.prior || 0))]];
+      if (used.length) B.push(['Used in', used.join(', ')]);
+      runs.forEach(function (r) { B.push([]); exportRunRows(r, nos[r.id]).forEach(function (x) { B.push(x); }); });
+      blocks.push(B);
+    });
+    if (!blocks.length) return;
+    R.push([]);
+    if (state.cars.length > 1) { R.push(['Car: ' + c.name]); R.push([]); }
+    blocks.forEach(function (B, i) { if (i) R.push([]); B.forEach(function (x) { R.push(x); }); });
+  });
+  return R;
+}
+function csvCell(v) { var t = String(v); return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }
+function csvText(rows) { return '\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n'; }
+function tsvText(rows) { return rows.map(function (r) { return r.map(function (v) { return String(v).replace(/[\t\r\n]+/g, ' '); }).join('\t'); }).join('\n'); }
+function csvName() {
+  var slug = String(state.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30) || 'event';
+  return 'tire-data-' + slug + '-' + (state.date || today()) + '.csv';
+}
+function csvNote(text, ok) { $('csvMsg').className = 'msg' + (ok ? ' ok' : ''); $('csvMsg').textContent = text; }
+$('csvShare').onclick = function () {
+  var rows = exportRows();
+  if (rows.length <= 1) { csvNote('No finished runs to export yet.', false); return; }
+  var text = csvText(rows), name = csvName(), file = null;
+  try { file = new File([text], name, { type: 'text/csv' }); } catch (e) {}
+  function toDownloads() { downloadFile(name, text, 'text/csv'); csvNote('Saved ' + name + ' to this device’s downloads.', true); }
+  if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+    navigator.share({ files: [file], title: state.name + ' tire data' }).then(
+      function () { csvNote('Sent ' + name + '. It opens in Google Sheets or Excel.', true); },
+      function (err) { if (!err || err.name !== 'AbortError') toDownloads(); }
+    );
+  } else toDownloads();
+};
+$('csvCopy').onclick = function () {
+  var rows = exportRows();
+  if (rows.length <= 1) { csvNote('No finished runs to export yet.', false); return; }
+  var text = tsvText(rows);
+  function ok() { csvNote('Copied. Open your Google Sheet, tap a cell, and paste.', true); }
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'absolute'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.select();
+    var good = false;
+    try { good = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    if (good) ok(); else csvNote('Could not copy. Use Share spreadsheet file instead.', false);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback);
+  else fallback();
+};
 
 // Reminder to install the app, shown only in a browser tab on a phone or tablet
 var a2hsOff = false;
