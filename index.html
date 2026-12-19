@@ -353,6 +353,8 @@ var GROUPS = [
   { title: 'Tire temperature', short: 'temperature', rows: [['ti', 'Inside'], ['tm', 'Middle'], ['to', 'Outer']] },
   { title: 'Durometer', short: 'durometer', rows: [['hi', 'Inside'], ['hm', 'Middle'], ['ho', 'Outer']] }
 ];
+// What the sky and weather are doing, picked by hand for each run (saved as r.env.sky)
+var SKY = ['Clear', 'Sunny', 'Mostly sunny', 'Partly cloudy', 'Mostly cloudy', 'Cloudy', 'Fog', 'Drizzle', 'Light rain', 'Rain', 'Heavy rain', 'Thunderstorm', 'Snow'];
 var DISPLAY = [['ps', 'Cold'], ['pf', 'Hot'], ['dp', 'Change'], ['ti', 'Temp in'], ['tm', 'Temp mid'], ['to', 'Temp out'], ['sp', 'In − out']];
 var START_GROUPS = [{ title: 'Cold pressure', short: 'cold pressure', rows: [['ps', 'Cold']] }];
 var FIN_GROUPS = [{ title: 'Hot pressure', short: 'hot pressure', rows: [['pf', 'Hot']] }, GROUPS[1]];
@@ -677,19 +679,21 @@ function lineFor(label, r, key, fmt) {
   return parts.length ? label + ': ' + parts.join(' · ') : '';
 }
 
-// Optional ambient temp, humidity and track temp, one value per run (r.env = {amb, hum, track}); can be entered at send out or bring in
+// Optional ambient temp, humidity, track temp and conditions, one value per run (r.env = {amb, hum, track, sky}); can be entered at send out or bring in
 function envBoxes(pre, top) {
   return '<div class="row" style="margin-top:' + top + 'px"><div><label for="' + pre + 'amb">Ambient temp</label><input id="' + pre + 'amb" type="number" inputmode="decimal" step="any" placeholder="optional"></div>' +
     '<div><label for="' + pre + 'trk">Track temp</label><input id="' + pre + 'trk" type="number" inputmode="decimal" step="any" placeholder="optional"></div></div>' +
     '<div class="row" style="margin-bottom:0"><div><label for="' + pre + 'hum">Humidity %</label><input id="' + pre + 'hum" type="number" inputmode="decimal" step="any" min="0" max="100" placeholder="optional"></div>' +
     '<div style="align-self:end"><button type="button" style="width:100%;padding:0 6px" data-wx="' + pre + '">Get weather</button></div></div>' +
-    '<div class="meta" id="' + pre + 'wx" role="status" style="margin-top:6px"></div>';
+    '<div class="meta" id="' + pre + 'wx" role="status" style="margin-top:6px"></div>' +
+    '<div style="margin-top:10px"><label for="' + pre + 'sky">Conditions</label><select id="' + pre + 'sky"><option value="">Not set</option>' + opts(SKY) + '</select></div>';
 }
-function readEnv(a, t, h) {
-  var o = {}, av = num(a), tv = num(t), hv = h ? num(h) : null;
+function readEnv(a, t, h, k) {
+  var o = {}, av = num(a), tv = num(t), hv = h ? num(h) : null, kv = k && $(k) ? $(k).value : '';
   if (av !== null) o.amb = av;
   if (hv !== null && hv >= 0 && hv <= 100) o.hum = hv;
   if (tv !== null) o.track = tv;
+  if (SKY.indexOf(kv) >= 0) o.sky = kv;
   return Object.keys(o).length ? o : null;
 }
 function envVal(r, key) {
@@ -704,7 +708,7 @@ function envLine(r, label, key, unit) {
   return v === null ? '' : label + ': ' + v + (unit || '');
 }
 function envHtml(r) {
-  return [envLine(r, 'Ambient temp', 'amb'), envLine(r, 'Humidity', 'hum', '%'), envLine(r, 'Track temp', 'track')].filter(Boolean).map(function (l) {
+  return [envLine(r, 'Ambient temp', 'amb'), envLine(r, 'Humidity', 'hum', '%'), envLine(r, 'Track temp', 'track'), envLine(r, 'Conditions', 'sky')].filter(Boolean).map(function (l) {
     return '<div class="meta">' + esc(l) + '</div>';
   }).join('');
 }
@@ -722,6 +726,7 @@ function runLines(st, r, head) {
   L.push(envLine(r, 'Ambient temp', 'amb'));
   L.push(envLine(r, 'Humidity', 'hum', '%'));
   L.push(envLine(r, 'Track temp', 'track'));
+  L.push(envLine(r, 'Conditions', 'sky'));
   var tl = CORNERS.filter(function (cn) { return c[cn] && (has(c[cn].ti) || has(c[cn].tm) || has(c[cn].to)); }).map(function (cn) {
     var t = c[cn], sp = has(t.ti) && has(t.to) ? Math.round((t.ti - t.to) * 10) / 10 : null;
     return cn + ' ' + f(t.ti) + '/' + f(t.tm) + '/' + f(t.to) + (sp === null ? '' : ' (in-out ' + (sp > 0 ? '+' : '') + sp + ')');
@@ -1239,10 +1244,10 @@ $('startRun').onclick = function () {
   if (!st) { $('readMsg').textContent = 'Add a tire set first, on the Tire sets tab.'; return; }
   if (!$('dSes').value) { $('readMsg').textContent = 'Add a session first (Edit sessions).'; return; }
   $('readMsg').textContent = '';
-  var env0 = readEnv('s-amb', 's-trk', 's-hum');
+  var env0 = readEnv('s-amb', 's-trk', 's-hum', 's-sky');
   st.runs.push({ id: uid(), session: $('dSes').value, laps: null, done: false, t: Date.now(), c: readC('s-') || {}, env: env0 || {} });
   CORNERS.forEach(function (cn) { $('s-' + cn + '-ps').value = ''; });
-  $('s-amb').value = ''; $('s-trk').value = ''; $('s-hum').value = '';
+  $('s-amb').value = ''; $('s-trk').value = ''; $('s-hum').value = ''; $('s-sky').value = '';
   wx.auto['s-'] = {}; wxWant = true;
   save(); render();
 };
@@ -1258,13 +1263,13 @@ $('openRuns').onclick = function (e) {
     if (pending === r.id) { st.runs = st.runs.filter(function (x) { return x.id !== r.id; }); pending = null; save(); render(); }
     else arm(r.id);
   } else if (act === 'save') {
-    var n = parseInt($('x-laps').value, 10), c = readC('x-'), ev = readEnv('x-amb', 'x-trk', 'x-hum');
+    var n = parseInt($('x-laps').value, 10), c = readC('x-'), ev = readEnv('x-amb', 'x-trk', 'x-hum', 'x-sky');
     if (isNaN(n) && !c && !ev) { $('finMsg').textContent = 'Enter the laps or at least one reading.'; return; }
     if (c) {
       r.c = r.c || {};
       Object.keys(c).forEach(function (cn) { r.c[cn] = Object.assign(r.c[cn] || {}, c[cn]); });
     }
-    if (ev) { r.env = r.env || {}; if (has(ev.amb)) r.env.amb = ev.amb; if (has(ev.hum)) r.env.hum = ev.hum; if (has(ev.track)) r.env.track = ev.track; }
+    if (ev) { r.env = r.env || {}; if (has(ev.amb)) r.env.amb = ev.amb; if (has(ev.hum)) r.env.hum = ev.hum; if (has(ev.track)) r.env.track = ev.track; if (has(ev.sky)) r.env.sky = ev.sky; }
     r.laps = isNaN(n) ? null : n; r.done = true; finishing = null; justSaved = { setId: st.id, runId: r.id }; save(); render();
     $('sentBar').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
@@ -1389,6 +1394,7 @@ function cEnv(e, deep) {
   if (!e || typeof e !== 'object') return o;
   ['amb', 'track'].forEach(function (k) { if (cNum(e[k]) !== null) o[k] = e[k]; });
   if (cNum(e.hum) !== null && e.hum >= 0 && e.hum <= 100) o.hum = e.hum;
+  if (typeof e.sky === 'string' && SKY.indexOf(e.sky) >= 0) o.sky = e.sky;
   if (deep) ['hot', 'cold'].forEach(function (k) { var s = cEnv(e[k], false); if (Object.keys(s).length) o[k] = s; });
   return o;
 }
@@ -1563,9 +1569,10 @@ function bringIn(text) {
 }
 
 // ---- Weather for ambient temp and humidity (V1.4) ----
-// Asks the phone for its location, then asks the US National Weather Service (no key, free to use) for the newest reading
-// at the nearest station. Only the numbers that land in the boxes are kept, and they can always be typed over.
-var wx = { data: null, at: 0, busy: false, waiting: [], denied: false, err: '', failAt: 0, auto: {} };
+// Asks the phone for its location, then asks the US National Weather Service (no key, free to use) for the newest readings
+// at the weather stations closest to it (the closest few small stations; if there are none, the nearest airport). Only the numbers that
+// land in the boxes are kept, and they can always be typed over.
+var wx = { data: null, at: 0, busy: false, waiting: [], denied: false, err: '', failAt: 0, auto: {}, index: null };
 var wxWant = false;
 var WX_FRESH = 15 * 60 * 1000;
 
@@ -1585,24 +1592,82 @@ function wxRh(tC, dC) {
   var k = function (t) { return Math.exp(17.625 * t / (243.04 + t)); };
   return Math.max(0, Math.min(100, 100 * k(dC) / k(tC)));
 }
-// One station's newest reading, or null when it has no usable temperature from the last 3 hours
-function wxRead(st, lat, lon) {
+// One station's newest reading, or null when it has no usable temperature newer than maxAge (3 hours unless told otherwise)
+function wxRead(st, lat, lon, maxAge) {
   var id = st && st.properties && String(st.properties.stationIdentifier || '');
   if (!id || !/^[A-Za-z0-9]{3,8}$/.test(id)) return Promise.resolve(null);
-  var g = st.geometry && st.geometry.coordinates;
+  var g = st.geometry && st.geometry.coordinates, limit = maxAge || 3 * 3600 * 1000;
   return wxJson('https://api.weather.gov/stations/' + id + '/observations/latest').then(function (o) {
     var p = o && o.properties, t = p && p.temperature, ts = p ? Date.parse(p.timestamp) : NaN;
-    if (!t || typeof t.value !== 'number' || t.unitCode !== 'wmoUnit:degC' || !ts || Date.now() - ts > 3 * 3600 * 1000) return null;
+    if (!t || typeof t.value !== 'number' || t.unitCode !== 'wmoUnit:degC' || !ts || Date.now() - ts > limit) return null;
+    if (t.value < -60 || t.value > 60 || /^[XQB]$/.test(String(t.qualityControl || ''))) return null;
     var rh = p.relativeHumidity && typeof p.relativeHumidity.value === 'number' ? p.relativeHumidity.value : null;
     if (rh === null && p.dewpoint && typeof p.dewpoint.value === 'number' && p.dewpoint.unitCode === 'wmoUnit:degC') rh = wxRh(t.value, p.dewpoint.value);
+    if (rh !== null) rh = rh < 0 || rh > 105 ? null : Math.min(100, rh);
+    var tf = t.value * 9 / 5 + 32, mi = g && g.length === 2 ? wxMiles(lat, lon, g[1], g[0]) : null;
     return {
-      amb: Math.round(t.value * 9 / 5 + 32), hum: rh === null ? null : Math.round(rh), station: id, ts: ts,
-      mi: g && g.length === 2 ? Math.round(wxMiles(lat, lon, g[1], g[0])) : null
+      amb: Math.round(tf), hum: rh === null ? null : Math.round(rh), station: id, ts: ts,
+      mi: mi === null ? null : Math.round(mi), tf: tf, rh: rh, miF: mi
     };
   }, function () { return null; });
 }
-function wxLookup(lat, lon, end) {
-  wxJson('https://api.weather.gov/points/' + lat.toFixed(4) + ',' + lon.toFixed(4)).then(function (pt) {
+// The closest few small stations. The app carries its own list of weather stations (stations.json: airports plus home,
+// roadside and farm stations that report air temperature), so the closest ones are found on the phone and the location is not sent
+// anywhere; only station names go to the weather service. The middle value of the closest five readings is used, so one badly
+// placed station cannot throw the numbers off. If the list or the lookup fails, the airport stations are used instead.
+var WX_NEAR = 5, WX_TRY = 16, WX_RANGE = 30, WX_SMALL_AGE = 2 * 3600 * 1000;
+function wxMedian(a) {
+  var s = a.slice().sort(function (x, y) { return x - y; }), n = s.length, m = n >> 1;
+  return n % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+function wxMi(m) { return (m < 10 ? Math.max(0.1, Math.round(m * 10) / 10).toFixed(1) : String(Math.round(m))) + ' mi'; }
+function wxWithin(p, ms) {
+  return new Promise(function (resolve) {
+    var t = setTimeout(function () { resolve(null); }, ms);
+    p.then(function (v) { clearTimeout(t); resolve(v); }, function () { clearTimeout(t); resolve(null); });
+  });
+}
+function wxIndex() {
+  if (wx.index) return Promise.resolve(wx.index);
+  return wxJson('stations.json').then(function (d) {
+    var s = d && Array.isArray(d.s) ? d.s : null;
+    if (!s) throw new Error('shape');
+    var list = [];
+    for (var i = 0; i < s.length; i++) {
+      var q = String(s[i]).split(','), la = parseFloat(q[1]), lo = parseFloat(q[2]);
+      if (/^[A-Za-z0-9]{3,8}$/.test(q[0]) && isFinite(la) && isFinite(lo)) list.push({ id: q[0], lat: la, lon: lo });
+    }
+    if (!list.length) throw new Error('shape');
+    wx.index = list;
+    return list;
+  });
+}
+function wxNearby(lat, lon) {
+  return wxIndex().then(function (all) {
+    var c = [];
+    all.forEach(function (s) {
+      if (Math.abs(s.lat - lat) > 0.6) return;
+      var m = wxMiles(lat, lon, s.lat, s.lon);
+      if (m <= WX_RANGE) c.push({ s: s, m: m });
+    });
+    c.sort(function (a, b) { return a.m - b.m; });
+    return Promise.all(c.slice(0, WX_TRY).map(function (x) {
+      return wxWithin(wxRead({ properties: { stationIdentifier: x.s.id }, geometry: { coordinates: [x.s.lon, x.s.lat] } }, lat, lon, WX_SMALL_AGE), 9000);
+    }));
+  }).then(function (rs) {
+    var ok = rs.filter(function (d) { return !!d; }).slice(0, WX_NEAR);
+    if (!ok.length) return null;
+    var hs = ok.filter(function (d) { return d.rh !== null; }).map(function (d) { return d.rh; });
+    return {
+      amb: Math.round(wxMedian(ok.map(function (d) { return d.tf; }))), hum: hs.length ? Math.round(wxMedian(hs)) : null,
+      station: ok[0].station, n: ok.length, near: ok[0].miF, far: ok[ok.length - 1].miF, mi: ok[0].mi,
+      ts: Math.min.apply(null, ok.map(function (d) { return d.ts; }))
+    };
+  });
+}
+// The first way it was done: the airport stations the weather service lists for this spot (first usable of the first four)
+function wxAirports(lat, lon) {
+  return wxJson('https://api.weather.gov/points/' + lat.toFixed(4) + ',' + lon.toFixed(4)).then(function (pt) {
     var u = pt && pt.properties && pt.properties.observationStations;
     if (typeof u !== 'string' || u.indexOf('https://api.weather.gov/') !== 0) throw new Error('shape');
     return wxJson(u);
@@ -1613,6 +1678,11 @@ function wxLookup(lat, lon, end) {
       return wxRead(feats[i++], lat, lon).then(function (d) { return d || next(); });
     }
     return next();
+  });
+}
+function wxLookup(lat, lon, end) {
+  wxNearby(lat, lon).catch(function () { return null; }).then(function (d) {
+    return d || wxAirports(lat, lon);
   }).then(function (d) {
     if (d) end({ ok: true, data: d });
     else end({ ok: false, err: 'No recent reading from the weather stations near here. Type the numbers in.' });
@@ -1672,7 +1742,10 @@ function wxNoteText() {
   if (!wxUsable()) return '';
   var m = Math.max(0, Math.round((Date.now() - wx.data.ts) / 60000));
   var ago = m < 1 ? 'just now' : (m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago');
-  return 'Weather from ' + wx.data.station + (wx.data.mi !== null ? ', ' + wx.data.mi + ' mi away' : '') + ', ' + ago + '. You can change the numbers.';
+  var d = wx.data, who;
+  if (d.n > 1) who = d.n + ' nearby stations (closest ' + wxMi(d.near) + ', farthest ' + wxMi(d.far) + '), oldest reading ' + ago;
+  else who = d.station + (typeof d.near === 'number' ? ', ' + wxMi(d.near) + ' away' : (d.mi !== null ? ', ' + d.mi + ' mi away' : '')) + ', ' + ago;
+  return 'Weather from ' + who + '. You can change the numbers.';
 }
 function wxNotes() {
   var t = wxNoteText();
@@ -1711,15 +1784,16 @@ function hasFinished() {
   return allSets().some(function (st) { return st.runs.some(function (r) { return r.done !== false; }); });
 }
 function runHasData(r) {
-  return !!r.laps || (r.c && Object.keys(r.c).length > 0) || envVal(r, 'amb') !== null || envVal(r, 'hum') !== null || envVal(r, 'track') !== null;
+  return !!r.laps || (r.c && Object.keys(r.c).length > 0) || envVal(r, 'amb') !== null || envVal(r, 'hum') !== null || envVal(r, 'track') !== null || envVal(r, 'sky') !== null;
 }
 function exportRunRows(r, no) {
   var c = r.c || {}, head = r.session + ' · Run ' + no;
   if (r.laps) head += ' · ' + r.laps + (r.laps === 1 ? ' lap' : ' laps');
-  var a = envVal(r, 'amb'), h = envVal(r, 'hum'), k = envVal(r, 'track');
+  var a = envVal(r, 'amb'), h = envVal(r, 'hum'), k = envVal(r, 'track'), w = envVal(r, 'sky');
   if (a !== null) head += ' · Ambient ' + a;
   if (h !== null) head += ' · Humidity ' + h + '%';
   if (k !== null) head += ' · Track ' + k;
+  if (w !== null) head += ' · ' + w;
   var body = [];
   DISPLAY.forEach(function (row) {
     var vals = CORNERS.map(function (cn) { return val(c[cn], row[0]); });
